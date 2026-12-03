@@ -108,8 +108,7 @@ export function techDetails(result) {
     body.append(el("h3", {}, t("result.linksTable")));
     const rows = result.links_table.map((l) =>
       el("tr", {},
-        el("td", {}, el("code", {}, defang(shorten(l.defanged, 48)))));
-    );
+        el("td", {}, el("code", {}, defang(shorten(l.defanged, 48))))));
     body.append(el("div", { class: "table-wrap" },
       el("table", { class: "data" },
         el("thead", {}, el("tr", {}, el("th", {}, "URL"))),

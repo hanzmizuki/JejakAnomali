@@ -24,7 +24,6 @@ function parseReportCard(report) {
       ? el("p", { class: "disclaimer" }, "Columns: " + report.detected_columns.join(", "))
       : el("p", { class: "disclaimer" }, "No header detected — positional columns assumed."));
 }
-
 function tile(label, value) {
   return el("div", { class: "stat-tile" },
     el("span", { class: "st-label" }, label),
@@ -62,7 +61,8 @@ function anomalyCards(anomalies) {
           el("summary", { class: "disclaimer", style: "cursor:pointer" }, "Evidence rows"),
           el("pre", {
             style: "overflow-x:auto;font-family:var(--font-mono);font-size:.75rem;color:var(--text-muted)",
-          }, a.evidence.map((e) => e.raw).join("\n"))) : null)));
+          }, a.evidence.map((e) => e.raw).join("
+"))) : null)));)));
 }
 
 function timelineCard(incidents) {
