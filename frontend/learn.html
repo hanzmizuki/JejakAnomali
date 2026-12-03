@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Belajar — JejakAnomali</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <script type="module" src="/js/pages.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand-mark" href="/"><span class="brand-dot" aria-hidden="true"></span>JejakAnomali</a>
+      <div class="header-actions">
+        <button class="icon-btn textsize-btn" id="textsize-btn" aria-label="Text size">A+</button>
+        <button class="icon-btn" id="theme-btn" aria-label="Theme">◐</button>
+        <button class="icon-btn" id="lang-btn" aria-label="Language">EN</button>
+      </div>
+    </header>
+    <div class="app-body">
+      <nav class="app-side" aria-label="Utama">
+        <a href="/">🔍 <span>Semak</span></a>
+        <a href="/history.html">🕘 <span>Sejarah</span></a>
+        <a href="/learn.html" aria-current="page">🎓 <span>Belajar</span></a>
+        <a href="/settings.html">⚙️ <span>Tetapan</span></a>
+      </nav>
+      <main class="app-main">
+        <h1>🎓 Belajar kenal penipuan</h1>
+        <section class="card stack">
+          <p data-i18n="learn.body">Penipu biasa guna 3 helah…</p>
+          <ul class="checklist">
+            <li><span class="c-box">1</span><span><strong>Panic:</strong> "akaun akan disekat dalam 24 jam" — bank sebenar tidak berbuat demikian.</span></li>
+            <li><span class="c-box">2</span><span><strong>Impersonation:</strong> nama bank, LHDN, PDRM atau Pos digunakan untuk buat anda percaya.</span></li>
+            <li><span class="c-box">3</span><span><strong>Ask for secrets:</strong> kata laluan, TAC, OTP, nombor kad — jangan sesekali beri.</span></li>
+          </ul>
+          <section class="stack">
+            <h2>🆘 <span data-i18n="help.title">Perlukan bantuan sekarang?</span></h2>
+            <ul class="checklist">
+              <li><span class="c-box">☎</span><span data-i18n="help.nsrc">NSRC: 997 — jika wang sudah dipindahkan</span></li>
+              <li><span class="c-box">🔎</span><span data-i18n="help.semakMule">Semak nombor: semakmule.rmp.gov.my</span></li>
+              <li><span class="c-box">🏦</span><span data-i18n="help.bank">Bank: guna nombor di belakang kad anda</span></li>
+            </ul>
+          </section>
+        </section>
+      </main>
+    </div>
+    <nav class="tab-bar" aria-label="Utama">
+      <a href="/"><span class="tb-icon">🔍</span>Semak</a>
+      <a href="/history.html"><span class="tb-icon">🕘</span>Sejarah</a>
+      <a href="/learn.html" aria-current="page"><span class="tb-icon">🎓</span>Belajar</a>
+      <a href="/settings.html"><span class="tb-icon">⚙️</span>Tetapan</a>
+    </nav>
+  </div>
+</body>
+</html>

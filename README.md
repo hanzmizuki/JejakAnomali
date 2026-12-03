@@ -1,81 +1,130 @@
 # JejakAnomali 🕵️
 
 > *Jejak Anomali* — "Anomaly Trace" in Malay.
-> **Trace the lure. Expose the anomaly.**
+> **Semak dulu, baru klik. / Check first, then click.**
 
-**JejakAnomali** is a lightweight, self-contained security triage assistant.
-Paste a suspicious email, chat, or link and get an instant risk score with
-evidence of spoofing, manipulation, and link tricks; paste or upload your
-auth/API logs and it flags privilege spikes, brute-force attempts, and
-impossible travel — then builds a readable incident timeline.
+Paste a suspicious SMS, chat, or link and instantly see **whether it is a
+scam, why, and what to do next** — in plain Bahasa Melayu or English.
+A separate **Pro mode** gives IT people log anomaly detection and an
+incident timeline.
 
-Rules-first and fully offline, with an optional LLM layer that turns findings
-into plain-language explanations.
+**Explainable, not a black box.** The verdict comes from transparent rules;
+every reason is shown in plain words with the exact part of the message
+highlighted. AI only *explains*; it never decides.
 
-## ✨ Features
+**Private by design.** No database, no message storage, links are never
+visited. Fully offline — the optional LLM narrative layer is off by default.
 
-- 🎣 **Lure Triage** (`POST /api/lure/analyze`) — 0–100 risk score with per-category breakdown:
-  - **Spoofing signals** — typosquat/homoglyph domains (Levenshtein vs. known-domain watchlist), display-name vs. return-path mismatch, punycode (`xn--`), free-mail impersonating corporate domains
-  - **Manipulation cues** — urgency/pressure phrases, authority claims, credential/payment requests, fear/penalty language, secrecy demands
-  - **Link anomalies** — link-text vs. href mismatch, IP-literal URLs, shorteners, suspicious TLDs
-- 📊 **Log Analyzer** (`POST /api/logs/analyze`) — paste text or upload CSV (auth / API / firewall style):
-  - Privilege spikes, brute-force-then-success patterns, impossible travel, off-hours access, z-score rare events
-- 🕒 **Incident Timeline** — correlated findings grouped into incidents with start/end time, involved users & IPs, event sequence, severity, and a summary paragraph
-- 🤖 **Hybrid AI narratives** — optional LLM explanation via any OpenAI-compatible endpoint; automatic template fallback when no key is set or the call fails. The LLM never produces the score — only the story.
-- 🔒 **Private by design** — runs 100% locally; nothing leaves your machine unless you enable the LLM
-- ⚡ **Zero setup friction** — FastAPI + vanilla JS, no build step, no database; sample data buttons for instant demos
-
-## 🚀 Quick start
+## 🚀 Quick start (3 commands)
 
 ```bash
-pip install -r backend/requirements.txt
+pip install -r requirements.txt
 uvicorn backend.main:app --reload
 ```
 
-Open <http://127.0.0.1:8000> and use the built-in **Load sample** buttons.
+Open <http://127.0.0.1:8000> — tap **"Cuba contoh: SMS bank palsu"** then
+**Semak sekarang**. For Pro mode open <http://127.0.0.1:8000/pro.html> and
+click **Load sample log**.
 
-### Optional: LLM narratives
+Run the test suite (52 tests incl. security + evaluation):
 
-Set any of these environment variables (or put them in a `.env` next to where
-you run uvicorn):
+```bash
+python -m pytest tests/ -q
+```
 
-| Variable | Purpose | Default |
-|---|---|---|
-| `OPENAI_API_KEY` (or `LLM_API_KEY`) | Enables the LLM narrative layer | unset → heuristic fallback |
-| `LLM_BASE_URL` / `OPENAI_BASE_URL` | Any OpenAI-compatible chat endpoint | `https://api.openai.com/v1` |
-| `LLM_MODEL` / `OPENAI_MODEL` | Model name | `gpt-4o-mini` |
-| `LLM_TIMEOUT_SECONDS` | Narrative call timeout | `20` |
+### Docker
 
-Works with OpenAI, Azure-style gateways, local vLLM/Ollama servers, etc.
+```bash
+docker build -t jejakanomali .
+docker run --rm -p 8000:8000 --read-only jejakanomali
+```
+
+### Optional: LLM narratives (off by default)
+
+Copy `.env.example` to `.env` and set `OPENAI_API_KEY` (any
+OpenAI-compatible endpoint: OpenAI, Azure, vLLM, Ollama). Without a key the
+app is 100% offline with template explanations. The LLM can never change
+the verdict — see `SECURITY.md` for the prompt-injection defence.
+
+## ✨ Features
+
+### Simple mode (public, mobile-first)
+
+- 🚦 **Traffic-light verdict** (🟢 selamat · 🟡 berhati-hati · 🟠 berkemungkinan penipuan · 🔴 penipuan) with animated scanner ring
+- 💬 **3 plain reasons** with the risky parts underlined in the original message; tap a highlight to see its reason
+- ✅ **What-to-do checklist** (don't click, don't share TAC/OTP, block sender, call the official number)
+- 📤 **Share warning** — clean WhatsApp-ready summary with defanged links (`hxxps://evil[.]com`)
+- 📧 **.eml upload** — SPF/DKIM/DMARC header checks, Reply-To vs From mismatch
+- 🇲🇾 **Malaysia scam pack** — LHDN/PDRM/bank/parcel/job-offer/Macau-scam patterns in BM + EN, APK-over-WhatsApp detection
+- 🆘 **Local help panel** — NSRC 997, Semak Mule, bank-card hotline guidance
+- 🌓 BM/EN toggle, text size A/A+/A++, light/dark theme, reduced-motion — all saved in `localStorage`
+- 🕘 History in the browser only; one click clears it
+
+### Pro mode (IT / SOC)
+
+- 📊 **Log analysis** — CSV with header sniffing + common auth/API/firewall text formats, with a parse report (rows parsed/skipped/detected columns)
+- 🚨 **Detectors** — brute-force→success takeover, privilege spikes, impossible travel (multi-IP + off-hours), z-score rare events
+- 🕒 **Incident timeline** — findings correlated per user/time window, animated draw-in
+- ⬇️ **Exports** — JSON, Markdown, print (CSV-formula-injection safe)
+
+## 📊 Evaluation (labelled corpus, BM + EN)
+
+`tests/test_eval.py` runs 30 scam + 30 safe messages through the full
+detector pipeline on every change:
+
+```
+corpus: 30 scam + 30 safe (BM + EN)
+true positives:   30   false positives:  0
+false negatives:    0   true negatives:  30
+precision: 100.00%    recall: 100.00%
+```
+
+CI floors: recall ≥ 90%, precision ≥ 85%. The log detectors have regression
+corpora for takeover and clean logs.
 
 ## 🗂 Project structure
 
 ```
-ai-defense-helper/
+jejakanomali/
 ├── backend/
-│   ├── main.py               # FastAPI app, CORS, static file serving
-│   ├── config.py             # Optional LLM env config (.env loader included)
-│   ├── analyzers/
-│   │   ├── lure_analyzer.py  # Rule-based message/link triage
-│   │   ├── log_analyzer.py   # Log parsing + statistical anomaly detection
-│   │   ├── llm_explain.py    # Optional LLM narrative layer (httpx)
-│   │   └── timeline.py       # Incident timeline builder
-│   └── sample_data/          # Phishing email, urgent chat, planted-anomaly auth log
-└── frontend/
-    ├── index.html            # Two-tab UI (Lure Triage / Log & Timeline)
-    ├── app.js                # Fetch calls, rendering & timeline
-    └── style.css
+│   ├── main.py               # app factory, middleware, static mount
+│   ├── config.py             # pydantic-settings; all env vars in one place
+│   ├── security.py           # CSP, rate limit, size limits, CSV escaping
+│   ├── scoring.py            # weights → 0–100, verdict level
+│   ├── log_parser.py         # CSV/text log parsing + parse report
+│   ├── eml_parser.py         # safe .eml parsing (stdlib email)
+│   ├── timeline.py           # incident correlation
+│   ├── api/                  # routes_check / routes_logs / routes_meta (/api/v1)
+│   ├── schemas/              # pydantic request/response models
+│   ├── detectors/lure/       # spoofing, manipulation, links, malaysia_pack
+│   ├── detectors/logs/       # brute_force, privilege, travel, rare
+│   ├── explain/              # templates_ms / templates_en / llm (hardened)
+│   ├── rules/                # YAML: keywords_ms, keywords_en, brands, tlds
+│   └── sample_data/          # demo scam messages + planted-anomaly auth log
+├── frontend/
+│   ├── index.html pro.html history.html learn.html settings.html
+│   ├── css/                  # tokens, base, components, layout
+│   ├── js/                   # app, pro, pages, api, render, motion, i18n, share, safe-dom, defang
+│   ├── i18n/                 # ms.json, en.json
+│   └── vendor/               # anime.js v4 (pinned, checksummed)
+└── tests/                    # detectors, scoring, security, eval corpus
 ```
 
-## 🧭 How it works
+**Rules are data** — keyword packs, brand watchlists and TLD lists live in
+YAML so non-coders can add Malaysian scam phrases. **Detectors are
+plugins** — one file + one registry entry. **Stateless API** — the baseline
+is always derived from the submitted input; nothing persists server-side.
 
-The risk score and anomaly findings always come from deterministic rules and
-statistics — reproducible and explainable. The optional LLM only rephrases the
-findings into a narrative. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the
-full architecture, request flow diagrams, and the enhancement roadmap.
+## 🔒 Security
 
-## 🎯 Who it's for
+Threat model and mitigations in [`SECURITY.md`](SECURITY.md). Highlights:
+strict CSP with zero inline scripts, DOM built only via `textContent`,
+links defanged and never fetched, 413-enforced size limits, per-IP rate
+limits, prompt-injection-resistant LLM layer (score computed independently,
+output validated, template fallback).
 
-Security students, SOC trainees, IT admins, and CTF players who want a fast
-second opinion on suspicious messages and logs — without sending data to a
-third-party service.
+## 🧭 More docs
+
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — full architecture, request-flow
+  diagrams, enhancement roadmap
+- [`WEBSITE_PROMPT.md`](WEBSITE_PROMPT.md) — the original product brief

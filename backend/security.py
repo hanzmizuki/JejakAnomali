@@ -1,0 +1,103 @@
+"""HTTP hardening: security headers, per-IP rate limiting, payload size
+limits, and strict CORS. Also CSV formula-injection escaping for exports."""
+from __future__ import annotations
+
+import time
+from collections import defaultdict, deque
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from starlette.middleware.base import BaseHTTPMiddleware
+
+CSP = (
+    "default-src 'self'; "
+    "script-src 'self'; "
+    "style-src 'self'; "
+    "img-src 'self' data: blob:; "
+    "font-src 'self'; "
+    "connect-src 'self'; "
+    "frame-ancestors 'none'; "
+    "base-uri 'none'; "
+    "form-action 'self'; "
+    "object-src 'none'"
+)
+
+FRIENDLY_ERROR = {
+    "ms": "Maaf, ada masalah. Cuba lagi.",
+    "en": "Sorry, something went wrong. Please try again.",
+}
+
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        response.headers["Content-Security-Policy"] = CSP
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        response.headers["X-Frame-Options"] = "DENY"
+        if request.url.scheme == "https":
+            response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
+        return response
+
+
+class RateLimiter:
+    """Simple fixed-window in-memory limiter. Stateless across restarts,
+    good enough for a single-process triage tool."""
+
+    def __init__(self) -> None:
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def allow(self, key: str, limit: int, window_s: int = 60) -> bool:
+        now = time.monotonic()
+        dq = self._hits[key]
+        while dq and now - dq[0] > window_s:
+            dq.popleft()
+        if len(dq) >= limit:
+            return False
+        dq.append(now)
+        return True
+
+    def reset(self) -> None:
+        self._hits.clear()
+
+
+class SizeLimitMiddleware(BaseHTTPMiddleware):
+    """Reject oversized bodies with 413 before they reach the analyzers."""
+
+    def __init__(self, app, max_body_bytes: int, friendly: dict[str, str]) -> None:
+        super().__init__(app)
+        self.max_body_bytes = max_body_bytes
+        self.friendly = friendly
+
+    async def dispatch(self, request: Request, call_next):
+        cl = request.headers.get("content-length")
+        if cl and cl.isdigit() and int(cl) > self.max_body_bytes:
+            lang = "en"
+            accept = request.headers.get("accept-language", "").lower()
+            if accept.startswith("ms") or "ms" in request.url.path:
+                lang = "ms"
+            return JSONResponse(
+                status_code=413,
+                content={
+                    "error": "payload_too_large",
+                    "message": self.friendly[lang],
+                    "limit_bytes": self.max_body_bytes,
+                },
+            )
+        return await call_next(request)
+
+
+def escape_csv_cell(value: str) -> str:
+    """Neutralize CSV formula injection (=, +, -, @ prefixes)."""
+    if value and value[0] in ("=", "+", "-", "@"):
+        return "'" + value
+    return value
+
+
+def friendly_error_response(status: int, error: str, lang: str = "ms") -> JSONResponse:
+    return JSONResponse(
+        status_code=status,
+        content={"error": error, "message": FRIENDLY_ERROR.get(lang, FRIENDLY_ERROR["en"])},
+        headers={"Retry-After": "30"} if status == 429 else {},
+    )

@@ -1,0 +1,40 @@
+# Suspicious top-level domains and shortener domains.
+# Data files, not code — extend freely.
+
+suspicious_tlds:
+  - zip
+  - mov
+  - tk
+  - top
+  - xyz
+  - gq
+  - cf
+  - ml
+  - ga
+  - work
+  - click
+  - link
+  - country
+  - kim
+  - loan
+  - men
+  - rest
+  - fit
+  - review
+  - stream
+
+shorteners:
+  - bit.ly
+  - t.co
+  - tinyurl.com
+  - goo.gl
+  - is.gd
+  - cutt.ly
+  - shorturl.at
+  - rb.gy
+  - tiny.cc
+  - rebrand.ly
+  - buff.ly
+  - s.id
+  - ow.ly
+  - lnkd.in

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tetapan — JejakAnomali</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <script type="module" src="/js/pages.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand-mark" href="/"><span class="brand-dot" aria-hidden="true"></span>JejakAnomali</a>
+      <div class="header-actions">
+        <button class="icon-btn textsize-btn" id="textsize-btn" aria-label="Text size">A+</button>
+        <button class="icon-btn" id="theme-btn" aria-label="Theme">◐</button>
+        <button class="icon-btn" id="lang-btn" aria-label="Language">EN</button>
+      </div>
+    </header>
+    <div class="app-body">
+      <nav class="app-side" aria-label="Utama">
+        <a href="/">🔍 <span>Semak</span></a>
+        <a href="/history.html">🕘 <span>Sejarah</span></a>
+        <a href="/learn.html">🎓 <span>Belajar</span></a>
+        <a href="/settings.html" aria-current="page">⚙️ <span>Tetapan</span></a>
+      </nav>
+      <main class="app-main">
+        <h1>⚙️ Tetapan</h1>
+        <section class="card stack">
+          <label class="stack" style="gap:4px">
+            <strong>Bahasa / Language</strong>
+            <select id="setting-lang">
+              <option value="ms">Bahasa Melayu</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label class="stack" style="gap:4px">
+            <strong>Saiz tulisan / Text size</strong>
+            <select id="setting-size">
+              <option value="1">A (biasa / normal)</option>
+              <option value="2">A+ (besar)</option>
+              <option value="3">A++ (sangat besar)</option>
+            </select>
+          </label>
+          <label style="display:flex;gap:8px;align-items:center">
+            <input type="checkbox" id="setting-theme" style="width:auto;min-height:0">
+            <span>Tema cerah / Light theme</span>
+          </label>
+          <label style="display:flex;gap:8px;align-items:center">
+            <input type="checkbox" id="setting-anim" style="width:auto;min-height:0">
+            <span>Kurangkan animasi / Reduce animation</span>
+          </label>
+          <p class="disclaimer" data-i18n="footer.privacyLong">Semua analisis dibuat oleh peraturan tetap…</p>
+          <p><a href="/pro.html">Mod Pro (IT / SOC)</a></p>
+        </section>
+      </main>
+    </div>
+    <nav class="tab-bar" aria-label="Utama">
+      <a href="/"><span class="tb-icon">🔍</span>Semak</a>
+      <a href="/history.html"><span class="tb-icon">🕘</span>Sejarah</a>
+      <a href="/learn.html"><span class="tb-icon">🎓</span>Belajar</a>
+      <a href="/settings.html" aria-current="page"><span class="tb-icon">⚙️</span>Tetapan</a>
+    </nav>
+  </div>
+</body>
+</html>

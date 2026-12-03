@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="JejakAnomali — semak mesej mencurigakan sebelum klik. Semak dulu, baru klik.">
+  <meta name="color-scheme" content="dark light">
+  <title>JejakAnomali — Semak dulu, baru klik</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%237C5CFF' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%233DFF8A'/%3E%3C/svg%3E">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand-mark" href="/">
+        <span class="brand-dot" aria-hidden="true"></span>
+        JejakAnomali
+      </a>
+      <span class="disclaimer" id="tagline">Semak dulu, baru klik.</span>
+      <div class="header-actions">
+        <button class="icon-btn textsize-btn" id="textsize-btn" title="Saiz tulisan / Text size" aria-label="Text size">A+</button>
+        <button class="icon-btn" id="theme-btn" title="Tema / Theme" aria-label="Theme">◐</button>
+        <button class="icon-btn" id="lang-btn" title="Bahasa / Language" aria-label="Language">EN</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <nav class="app-side" aria-label="Utama">
+        <a href="/" aria-current="page">🔍 <span>Semak</span></a>
+        <a href="/history.html">🕘 <span>Sejarah</span></a>
+        <a href="/learn.html">🎓 <span>Belajar</span></a>
+        <a href="/settings.html">⚙️ <span>Tetapan</span></a>
+      </nav>
+
+      <main class="app-main">
+        <section class="card stack">
+          <h1>🛡️ Semak mesej sebelum klik</h1>
+          <p class="disclaimer" data-i18n="footer.privacyLong">
+            Semua analisis dibuat oleh peraturan tetap di server ini. Mesej tidak disimpan. Pautan tidak dilawati.
+          </p>
+          <textarea id="message-input" data-i18n-ph="input.placeholder"
+            placeholder="Tampal mesej, SMS atau link yang mencurigakan di sini…" aria-label="Mesej untuk disemak"></textarea>
+          <div class="stack" id="notice-host" aria-live="polite"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-secondary" id="paste-btn">📋 Tampal</button>
+            <button class="btn btn-ghost" id="clear-btn">✕ Padam</button>
+          </div>
+          <div>
+            <span class="disclaimer">Cuba contoh:</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <button class="chip" data-example="bank">📱 SMS bank palsu</button>
+              <button class="chip" data-example="parcel">📦 Penipuan parcel</button>
+              <button class="chip" data-example="job">💼 Tawaran kerja</button>
+              <button class="chip" data-example="safe">✅ Mesej selamat</button>
+            </div>
+          </div>
+          <label class="disclaimer">
+            Atau muat naik fail .eml
+            <input type="file" id="eml-input" accept=".eml,message/rfc822" style="display:block;margin-top:4px">
+          </label>
+          <div class="sticky-cta">
+            <button class="btn btn-primary" id="check-btn">🔎 Semak sekarang</button>
+          </div>
+        </section>
+
+        <div id="result-host" class="stack" style="margin-top:16px"></div>
+      </main>
+    </div>
+
+    <nav class="tab-bar" aria-label="Utama">
+      <a href="/" aria-current="page"><span class="tb-icon" aria-hidden="true">🔍</span>Semak</a>
+      <a href="/history.html"><span class="tb-icon" aria-hidden="true">🕘</span>Sejarah</a>
+      <a href="/learn.html"><span class="tb-icon" aria-hidden="true">🎓</span>Belajar</a>
+      <a href="/settings.html"><span class="tb-icon" aria-hidden="true">⚙️</span>Tetapan</a>
+    </nav>
+
+    <footer class="app-footer">
+      <span>JejakAnomali — "Semak dulu, baru klik."</span>
+      <span><a href="/pro.html">Mod Pro untuk pasukan IT</a></span>
+    </footer>
+  </div>
+</body>
+</html>

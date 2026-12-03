@@ -1,0 +1,61 @@
+/* JejakAnomali design tokens — dark "premium security" made friendly */
+:root {
+  /* surfaces */
+  --bg:            #0A0A0C;
+  --surface-1:     #121216;
+  --surface-2:     #1A1A20;
+  --border:        #26262E;
+  --border-strong: #34343E;
+
+  /* text */
+  --text:          #F4F4F6;
+  --text-muted:    #A1A1AA;
+
+  /* brand */
+  --brand:         #7C5CFF;
+  --brand-soft:    rgba(124, 92, 255, 0.15);
+  --signal:        #3DFF8A;
+
+  /* verdict (traffic light) */
+  --safe:    #22C55E;
+  --caution: #FACC15;
+  --likely:  #FB923C;
+  --scam:    #F43F5E;
+
+  /* shape */
+  --radius-sm: 10px;
+  --radius:    16px;
+  --radius-lg: 24px;
+  --pill:      999px;
+
+  /* type */
+  --font-ui:   "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+
+  /* spacing scale: 4 8 12 16 24 32 48 64 */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px;
+
+  /* text size steps (A / A+ / A++) */
+  --step: 1;
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg:            #F6F6F8;
+  --surface-1:     #FFFFFF;
+  --surface-2:     #EFEFF3;
+  --border:        #E2E2E8;
+  --border-strong: #C9C9D2;
+  --text:          #17171C;
+  --text-muted:    #55555F;
+  --brand-soft:    rgba(124, 92, 255, 0.12);
+  color-scheme: light;
+}
+
+/* level → colour mapping used everywhere */
+[data-level="safe"]    { --level: var(--safe); }
+[data-level="caution"] { --level: var(--caution); }
+[data-level="likely"]  { --level: var(--likely); }
+[data-level="scam"]    { --level: var(--scam); }

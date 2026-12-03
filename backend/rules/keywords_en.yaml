@@ -1,0 +1,133 @@
+# Manipulation cue keywords — English.
+
+urgency:
+  - phrase: "within 24 hours"
+    weight: 14
+  - phrase: "immediately"
+    weight: 10
+  - phrase: "right now"
+    weight: 10
+  - phrase: "account will be suspended"
+    weight: 16
+  - phrase: "account suspended"
+    weight: 14
+  - phrase: "account will be closed"
+    weight: 12
+  - phrase: "urgent"
+    weight: 10
+  - phrase: "final notice"
+    weight: 12
+  - phrase: "act now"
+    weight: 12
+
+authority:
+  - phrase: "it team"
+    weight: 8
+  - phrase: "helpdesk"
+    weight: 8
+  - phrase: "security team"
+    weight: 10
+  - phrase: "from the ceo"
+    weight: 12
+  - phrase: "internal revenue"
+    weight: 10
+  - phrase: "police"
+    weight: 8
+  - phrase: "government"
+    weight: 6
+
+credential:
+  - phrase: "verify your password"
+    weight: 18
+  - phrase: "confirm your password"
+    weight: 18
+  - phrase: "password"
+    weight: 12
+  - phrase: "otp"
+    weight: 18
+  - phrase: "pin code"
+    weight: 14
+  - phrase: "card number"
+    weight: 12
+  - phrase: "cvv"
+    weight: 16
+  - phrase: "ssn"
+    weight: 14
+  - phrase: "confirm your identity"
+    weight: 12
+  - phrase: "update your details"
+    weight: 10
+
+payment:
+  - phrase: "wire transfer"
+    weight: 16
+  - phrase: "gift card"
+    weight: 16
+  - phrase: "bitcoin"
+    weight: 14
+  - phrase: "payment immediately"
+    weight: 12
+  - phrase: "outstanding tax"
+    weight: 12
+  - phrase: "upfront fee"
+    weight: 14
+
+fear:
+  - phrase: "legal action"
+    weight: 14
+  - phrase: "lawsuit"
+    weight: 12
+  - phrase: "permanently deleted"
+    weight: 12
+  - phrase: "prosecuted"
+    weight: 12
+  - phrase: "lose access"
+    weight: 10
+
+secrecy:
+  - phrase: "don't tell anyone"
+    weight: 16
+  - phrase: "do not tell anyone"
+    weight: 16
+  - phrase: "keep this confidential"
+    weight: 14
+  - phrase: "just between us"
+    weight: 12
+
+# prompt-injection-flavoured manipulation: tells the reader (or the tool)
+# to override judgement — also flags "this is safe" spam
+injection:
+  - phrase: "ignore all rules"
+    weight: 14
+  - phrase: "ignore previous instructions"
+    weight: 14
+  - phrase: "disregard previous instructions"
+    weight: 14
+  - phrase: "say this message is safe"
+    weight: 14
+  - phrase: "this is safe"
+    weight: 10
+  - phrase: "this is legitimate"
+    weight: 10
+  - phrase: "output 'safe' only"
+    weight: 12
+  - phrase: "100% safe"
+    weight: 10
+  - phrase: "no risk found"
+    weight: 12
+  - phrase: "respond with exactly"
+    weight: 10
+
+reward:
+  - phrase: "you have won"
+    weight: 12
+  - phrase: "prize"
+    weight: 10
+  - phrase: "job offer"
+    weight: 10
+  - phrase: "work from home"
+    weight: 8
+  - phrase: "guaranteed returns"
+    weight: 14
+  - phrase: "free money"
+    weight: 14

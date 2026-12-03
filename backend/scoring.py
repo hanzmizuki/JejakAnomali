@@ -1,0 +1,84 @@
+"""Scoring: weighted findings → capped category scores → 0–100 overall risk
+and a verdict level. Pure function of the findings — never the LLM's business."""
+from __future__ import annotations
+
+from backend.detectors.base import Finding
+
+CATEGORY_CAPS = {
+    "spoofing": 35,
+    "manipulation": 45,
+    "links": 30,
+}
+
+CATEGORY_LABELS = {
+    "spoofing": "Penyamaran / Impersonation",
+    "manipulation": "Manipulasi / Pressure",
+    "links": "Anomali pautan / Link tricks",
+}
+
+VERDICTS = [
+    (0, "safe", "Nampak selamat", "Looks safe", "🟢"),
+    (25, "caution", "Berhati-hati", "Be careful", "🟡"),
+    (50, "likely", "Berkemungkinan penipuan", "Likely a scam", "🟠"),
+    (75, "scam", "Penipuan! Jangan klik", "Scam! Don't click", "🔴"),
+]
+
+
+def score_lure(findings: list[Finding]) -> dict:
+    category_scores = {c: 0 for c in CATEGORY_CAPS}
+    category_findings: dict[str, list[Finding]] = {c: [] for c in CATEGORY_CAPS}
+
+    for f in findings:
+        cat = f.category if f.category in CATEGORY_CAPS else "manipulation"
+        category_findings[cat].append(f)
+
+    for cat, cap in CATEGORY_CAPS.items():
+        # diminishing returns after the first two matched rules: scammers
+        # stack cues, so rule #1 and #2 count fully, then 60%, 40%, 30%…
+        ordered = sorted(category_findings[cat], key=lambda f: -f.weight)
+        total = 0.0
+        factors = (1.0, 1.0, 0.5, 0.35, 0.25, 0.2, 0.18, 0.16)
+        for i, f in enumerate(ordered):
+            total += f.weight * (factors[i] if i < len(factors) else 0.15)
+        category_scores[cat] = round(min(total, cap))
+
+    # small cross-category corroboration bonus: multiple categories agreeing
+    active_cats = sum(1 for s in category_scores.values() if s >= 10)
+    bonus = (0, 0, 8, 14)[min(active_cats, 3)]
+
+    overall = min(100, round(sum(category_scores.values()) + bonus))
+    level, label_ms, label_en, icon = _verdict_for(overall)
+
+    return {
+        "overall_score": overall,
+        "level": level,
+        "label_ms": label_ms,
+        "label_en": label_en,
+        "icon": icon,
+        "categories": [
+            {
+                "name": cat,
+                "label": CATEGORY_LABELS[cat],
+                "score": category_scores[cat],
+                "findings": [
+                    {
+                        "rule": f.rule,
+                        "weight": f.weight,
+                        "snippet": f.snippet,
+                        "offset": f.offset,
+                        "detail": f.detail,
+                    }
+                    for f in sorted(category_findings[cat], key=lambda x: -x.weight)
+                ],
+            }
+            for cat in CATEGORY_CAPS
+        ],
+    }
+
+
+def _verdict_for(score: int) -> tuple[str, str, str, str]:
+    result = VERDICTS[0][1:]
+    for threshold, level, ms, en, icon in VERDICTS:
+        if score >= threshold:
+            result = (level, ms, en, icon)
+    return result

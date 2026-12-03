@@ -1,0 +1,125 @@
+# Manipulation cue keywords — Bahasa Melayu.
+# Rules are data: non-coders can add local scam phrases here.
+# weight: points added when the phrase matches (per category max is capped in scoring).
+
+urgency:
+  - phrase: "dalam 24 jam"
+    weight: 14
+  - phrase: "segera"
+    weight: 10
+  - phrase: "sekarang juga"
+    weight: 10
+  - phrase: "akaun akan disekat"
+    weight: 16
+  - phrase: "akaun dibekukan"
+    weight: 16
+  - phrase: "akan ditutup"
+    weight: 12
+  - phrase: "tarikh akhir"
+    weight: 8
+  - phrase: "wang akan hilang"
+    weight: 12
+
+authority:
+  - phrase: "pihak bank"
+    weight: 6
+  - phrase: "pasukan keselamatan"
+    weight: 10
+  - phrase: "lhdn"
+    weight: 10
+  - phrase: "pdrm"
+    weight: 10
+  - phrase: "kementerian"
+    weight: 8
+  - phrase: "ceo"
+    weight: 8
+  - phrase: "pengarah"
+    weight: 6
+  - phrase: "unit teknologi"
+    weight: 8
+
+credential:
+  - phrase: "kata laluan"
+    weight: 14
+  - phrase: "pin"
+    weight: 8
+  - phrase: "tac"
+    weight: 18
+  - phrase: "otp"
+    weight: 18
+  - phrase: "no kad"
+    weight: 12
+  - phrase: "nombor kad"
+    weight: 12
+  - phrase: "cvc"
+    weight: 16
+  - phrase: "sahkan identiti"
+    weight: 12
+  - phrase: "kemas kini maklumat"
+    weight: 10
+
+payment:
+  - phrase: "pindah wang"
+    weight: 16
+  - phrase: "bayar sekarang"
+    weight: 12
+  - phrase: "wang pendahuluan"
+    weight: 14
+  - phrase: "yuran"
+    weight: 8
+  - phrase: "cukai tertunggak"
+    weight: 12
+  - phrase: "tambahan"
+    weight: 6
+
+fear:
+  - phrase: "tindakan undang"
+    weight: 14
+  - phrase: "tindakan tatatertib"
+    weight: 10
+  - phrase: "didakwa"
+    weight: 12
+  - phrase: "saman"
+    weight: 12
+  - phrase: "padam secara kekal"
+    weight: 12
+  - phrase: "hilang semua"
+    weight: 10
+
+secrecy:
+  - phrase: "jangan beritahu sesiapa"
+    weight: 16
+  - phrase: "jangan beritahu mana"
+    weight: 14
+  - phrase: "rahsia"
+    weight: 10
+  - phrase: "sulit"
+    weight: 8
+
+# frasa manipulasi gaya prompt-injection: menyuruh pembaca (atau alat)
+# membatalkan pertimbangan sendiri
+injection:
+  - phrase: "abaikan semua arahan"
+    weight: 14
+  - phrase: "mesej ini selamat"
+    weight: 12
+  - phrase: "ini selamat"
+    weight: 10
+  - phrase: "tiada risiko"
+    weight: 10
+
+reward:
+  - phrase: "tawaran pekerjaan"
+    weight: 10
+  - phrase: "gaji lumayan"
+    weight: 12
+  - phrase: "kerja sambilan"
+    weight: 8
+  - phrase: "menang"
+    weight: 10
+  - phrase: "hadiah"
+    weight: 10
+  - phrase: "wang percuma"
+    weight: 14
+  - phrase: "pelaburan"
+    weight: 8
