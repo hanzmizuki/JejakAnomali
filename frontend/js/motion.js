@@ -1,7 +1,7 @@
 /* motion.js — ALL animation lives here. Other modules call these functions.
  * Every function honours prefers-reduced-motion AND the in-app toggle by
  * jumping straight to the end state. Only transform/opacity/strokeDashoffset. */
-import { animate, createTimeline, stagger, svg, utils } from "../vendor/anime.esm.min.js?v=12";
+import { animate, createTimeline, stagger, svg, utils } from "../vendor/anime.esm.min.js?v=15";
 
 export const reduced = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches ||

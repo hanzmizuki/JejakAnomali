@@ -2,13 +2,13 @@
  *   1. pick a mode (Mesej · Screenshot · QR · Pautan)  2. paste / upload
  *   3. plain-language verdict → reasons → what to do (buttons).
  * Network: api.js · DOM: render.js · motion: motion.js · chrome: shell.js */
-import { checkMessage, checkEml } from "./api.js?v=12";
-import { initShell, applyI18n, t, lang, onChange } from "./shell.js?v=12";
-import * as render from "./render.js?v=12";
-import { el, clear } from "./safe-dom.js?v=12";
-import { pageRise, ringLock, revealReasons, shakeOnce, reduced } from "./motion.js?v=12";
-import { shareWarning } from "./share.js?v=12";
-import { toolPanel, setChecker } from "./tools.js?v=12";
+import { checkMessage, checkEml, sendFeedback } from "./api.js?v=15";
+import { initShell, applyI18n, t, lang, onChange } from "./shell.js?v=15";
+import * as render from "./render.js?v=15";
+import { el, clear } from "./safe-dom.js?v=15";
+import { pageRise, ringLock, revealReasons, shakeOnce, reduced } from "./motion.js?v=15";
+import { shareWarning } from "./share.js?v=15";
+import { toolPanel, setChecker } from "./tools.js?v=15";
 
 const MAX_MESSAGE_BYTES = 20000;
 const MODES = ["message", "shot", "qr", "link"];
@@ -201,6 +201,9 @@ function renderResult(result, animate = true) {
     render.whatToDoPanel(result, { onShare, onNew: newCheck }),
     render.originalMessage(result, state.messageText) || el("span", { hidden: true }),
     render.techDetails(result),
+    // reports need the text; an uploaded .eml has none on this page
+    state.messageText ? render.feedbackPanel(result, (expected) => sendFeedback(state.messageText, expected, lang()))
+      : el("span", { hidden: true }),
     el("button", { type: "button", class: "btn btn-ghost btn-block", onclick: newCheck },
       el("span", { "data-icon": "refresh" }), t("action.newCheck")));
   applyI18n(host);

@@ -1,10 +1,10 @@
 /* render.js — DOM rendering ONLY (never calls fetch).
  * All untrusted content flows through safe-dom's el()/textContent. */
-import { el, highlightedMessage } from "./safe-dom.js?v=12";
-import { icon } from "./icons.js?v=12";
-import { t, lang } from "./i18n.js?v=12";
-import { defang, shorten } from "./defang.js?v=12";
-import { SEMAK_MULE_URL, NSRC_TEL } from "./shell.js?v=12";
+import { el, clear, highlightedMessage } from "./safe-dom.js?v=15";
+import { icon } from "./icons.js?v=15";
+import { t, lang } from "./i18n.js?v=15";
+import { defang, shorten } from "./defang.js?v=15";
+import { SEMAK_MULE_URL, NSRC_TEL } from "./shell.js?v=15";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 function svgEl(tag, attrs = {}, children = []) {
@@ -181,6 +181,55 @@ export function techDetails(result) {
     el("div", { class: "td-body stack" },
       el("p", {}, (result.narrative && result.narrative.text) || "", el("span", { class: "src-badge" }, src)),
       body));
+}
+
+/* ---------- "Keputusan salah?" — opt-in report (folded away) ----------
+ * onSend(expected) must return a promise resolving to the server reply. */
+export function feedbackPanel(result, onSend) {
+  let expected = result.level === "safe" ? "scam" : "safe";   // most likely correction
+  const status = el("div", { class: "fb-status", "aria-live": "polite" });
+  const choice = (value, iconName) => el("button", {
+    type: "button", role: "radio", "aria-checked": String(value === expected), "data-value": value,
+    onclick: (e) => {
+      expected = value;
+      e.currentTarget.parentElement.querySelectorAll("button").forEach((b) =>
+        b.setAttribute("aria-checked", String(b.dataset.value === value)));
+    },
+  }, icon(iconName, 18), t(`feedback.${value}`));
+  const consent = el("input", { type: "checkbox", id: "fb-consent", class: "fb-check" });
+  const send = el("button", { type: "button", class: "btn btn-secondary", disabled: true }, icon("send", 18), t("feedback.send"));
+  consent.addEventListener("change", () => { send.disabled = !consent.checked; });
+
+  send.addEventListener("click", async () => {
+    send.disabled = true;
+    clear(status);
+    try {
+      const reply = await onSend(expected);
+      form.hidden = true;
+      status.append(el("div", { class: "notice ok", role: "status" }, icon("check-circle", 20),
+        el("div", { class: "stack-sm" },
+          el("p", {}, el("strong", {}, t("feedback.thanks"))),
+          el("p", { class: "small muted" }, t("feedback.storedAs")),
+          el("pre", { class: "fb-stored" }, reply.stored_text || ""))));
+    } catch (err) {
+      send.disabled = !consent.checked;
+      status.append(el("p", { class: "small fb-error", role: "alert" },
+        err.status === 429 ? t("feedback.tooMany") : t("error.generic")));
+    }
+  });
+
+  const form = el("div", { class: "stack" },
+    el("p", { id: "fb-q" }, t("feedback.question")),
+    el("div", { class: "seg", role: "radiogroup", "aria-labelledby": "fb-q" },
+      choice("scam", "alert-octagon"), choice("safe", "check-circle")),
+    el("label", { class: "fb-consent", for: "fb-consent" }, consent,
+      el("span", {}, t("feedback.consent"))),
+    el("div", {}, send));
+
+  return el("details", { class: "disclosure fb-panel" },
+    el("summary", {}, icon("flag", 20), t("feedback.title")),
+    el("div", { class: "td-body stack" },
+      el("p", { class: "muted small" }, t("feedback.lead")), form, status));
 }
 
 export function errorPanel(message, retryFn) {

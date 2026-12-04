@@ -34,7 +34,7 @@ _BANK_SMS_RE = re.compile(
 )
 _WHATSAPP_SHARE_RE = re.compile(r"whatsapp|wa\.me", I)
 _MACAU_RE = re.compile(r"macau scam|scam macau|telemarketer|\bpdrm\b|polis diraja|bukit aman", I)
-_PARCEL_RE = re.compile(r"pakej|parcel|poslaju|pos laju|bungkusan|custom\s?fee|cukai import|kastam|customs", I)
+_PARCEL_RE = re.compile(r"pakej|parcel|package|shipment|consignment|redelivery|poslaju|pos laju|bungkusan|custom\s?fee|cukai import|kastam|customs", I)
 _PAY_RE = re.compile(r"\bbayar\w*|\bfee\b|payment|\bpay\b|\bwang\b|\brm\s?\d|clearance|bank[\s-]?in", I)
 
 # ---- scenario cue sets -------------------------------------------------
@@ -55,7 +55,7 @@ _SAFE_ACCOUNT_RE = re.compile(
 )
 _AUTHORITY_RE = re.compile(
     r"\bpolis\b|\bpolice\b|\bpdrm\b|bukit aman|bank negara|\bbnm\b|mahkamah|\bcourt\b"
-    r"|\blhdn\b|\bhasil\b|\bjpj\b|\bkastam\b|\bsprm\b|\bmacc\b|\bjpn\b|imigresen",
+    r"|\blhdn\b|\bhasil\b|\bjpj\b|\bkastam\b|\bsprm\b|\bmacc\b|\bjpn\b|imigresen|\bmcmc\b",
     I,
 )
 _THREAT_RE = re.compile(
@@ -66,12 +66,14 @@ _THREAT_RE = re.compile(
 )
 _ACTION_RE = re.compile(
     r"hubungi|\bcall\b|telefon|contact|\bbayar\w*|\bpay\b|pindah\w*|transfer|bank[\s-]?in"
-    r"|isi butiran|isi maklumat|butiran bank|nombor akaun",
+    r"|isi butiran|isi maklumat|butiran bank|nombor akaun|\btekan\s+\d|\bpress\s+\d",
     I,
 )
 # stronger than _ACTION_RE: a plain "bayaran balik" notice is not a vector
 _CONTACT_RE = re.compile(
-    r"hubungi|\bcall\b|telefon|contact|pindah\w*|transfer|bank[\s-]?in|isi butiran|butiran bank|nombor akaun", I
+    r"hubungi|\bcall\b|telefon|contact|pindah\w*|transfer|bank[\s-]?in|isi butiran|butiran bank|nombor akaun"
+    # robocall: "Tekan 1 untuk bercakap dengan pegawai"
+    r"|\btekan\s+\d|\bpress\s+\d|bercakap dengan pegawai|speak (?:to|with) (?:an? )?officer", I
 )
 _SECRECY_RE = re.compile(
     r"jangan beritahu|jangan bagitahu|jangan matikan|don'?t tell|do not tell|keep this (?:secret|confidential)",
@@ -95,6 +97,11 @@ _INVEST_SIGNALS = [
                r"|(?:dijamin|guaranteed|pasti)\b[^.\n]{0,20}(?:pulangan|untung|profit|returns?)", I),
     re.compile(r"modal selamat|capital (?:is )?(?:safe|protected)|tanpa risiko|risk[\s-]?free", I),
     re.compile(r"\d+\s?%\s*(?:sebulan|seminggu|sehari|a month|per month|monthly|weekly|per week|daily)", I),
+    # "Modal RM1,000 boleh jadi RM10,000"
+    re.compile(r"rm\s?[\d,]+\s+(?:boleh\s+)?(?:jadi|menjadi|become|turns?\s+into|grows?\s+to)\s+rm\s?[\d,]+", I),
+    # celebrity / tycoon "reveals" a platform
+    re.compile(r"(?:usahawan|jutawan|selebriti|celebrity|billionaire|millionaire|tan sri|dato'?\s?sri)\b[^.\n]{0,40}"
+               r"(?:dedah|reveal|melabur|invest|rahsia|secret)", I),
     re.compile(r"slot (?:terhad|terakhir)|(?:only )?\d+ slots? (?:left|remaining)|limited slots?", I),
     re.compile(r"(?:forex|crypto|kripto|bitcoin|usdt|signal|saham)[^.\n]{0,60}(?:vip|dijamin|guaranteed|deposit)"
                r"|vip[^.\n]{0,30}(?:forex|crypto|signal)", I),
@@ -112,7 +119,8 @@ _PERSONAL_DATA_RE = re.compile(
 )
 _CLAIM_RE = re.compile(r"tuntut|tebus|claim|redeem|mohon|apply", I)
 _CREDENTIAL_RE = re.compile(
-    r"kata laluan|password|\bpin\b|nama pengguna|username|\btac\b|\botp\b|nombor kad|card number|\bcvv\b|\bcvc\b",
+    r"kata laluan|password|\bpin\b|nama pengguna|username|\btac\b|\botp\b|nombor kad|card number|\bcvv\b|\bcvc\b"
+    r"|kad kredit|credit card|kad debit|debit card|card details|butiran kad|maklumat kad",
     I,
 )
 _SAFETY_NOTICE_RE = re.compile(
@@ -147,13 +155,34 @@ _UPFRONT_RE = re.compile(
 )
 
 _ACCOUNT_LOCK_RE = re.compile(
-    r"(?:akaun|account|acc)\b[^.\n]{0,40}(?:disekat|dibekukan|digantung|kena block|blocked|block|suspended|frozen|freeze)",
+    r"(?:akaun|account|acc)\b[^.\n]{0,70}(?:disekat|dibekukan|digantung|kena block|blocked|block|suspended|frozen|freeze"
+    r"|restricted|dihadkan|dipadam|deleted|disabled|dinyahaktifkan|ditamatkan|terminated|akan ditutup)",
     I,
 )
 _CALL_RE = re.compile(r"hubungi|\bcall\b|telefon|contact|jangan matikan", I)
 
 _COURIER_RE = re.compile(r"j&t|\bjnt\b|poslaju|pos laju|gdex|ninja ?van|dhl|shopee express|parcel|bungkusan|pakej|delivery", I)
 _ADDRESS_RE = re.compile(r"alamat|address|kemaskini|kemas kini|dipulangkan|returned|tertahan|gagal dihantar|failed delivery", I)
+
+
+# asking for a password / PIN / card number outright (by reply, or "enter your
+# PIN to receive money") — the code-only rule above misses these
+_CRED_ASK_RE = re.compile(
+    r"(?:reply|balas|send|hantar(?:kan)?|beri(?:kan)?|bagi|provide|give|masukkan|enter|key in)"
+    r"\b[^.!?\n]{0,40}(?:kata laluan|password|\bpin\b|nama pengguna|username|nombor kad|card number|\bcvv\b|\bcvc\b)",
+    I,
+)
+# money mule: renting / selling your bank account
+_MULE_RE = re.compile(
+    r"\b(?:sewa|sewakan|jual|rent|sell|lend)\w*\s+(?:akaun|account)\b"
+    r"|(?:akaun|account)\s+(?:bank\s+)?(?:anda|awak|you|kamu)\s+(?:untuk\s+)?(?:disewa|dijual|kepada kami|to us)",
+    I,
+)
+# donation into a personal account
+_DONATION_RE = re.compile(r"sumbangan|derma|donation|donate|tabung|infaq|sedekah", I)
+_PERSONAL_ACC_RE = re.compile(r"akaun peribadi|personal account|akaun (?:bank )?individu", I)
+# "within 2 hours" style deadlines (the keyword list only has "dalam 24 jam")
+_DEADLINE_RE = re.compile(r"\b(?:dalam(?: masa)?|within)\s+(\d{1,2})\s*(?:jam|hours?|minit|minutes?)\b", I)
 
 
 def _first(rx: re.Pattern, text: str):
@@ -309,6 +338,37 @@ class MalaysiaPackDetector:
             findings.append(self._f(
                 "my.utility_cutoff", 16, _CUTOFF_RE.search(text), text,
                 "Threatens to cut your utility unless you pay now", LIKELY))
+
+        # --- password / PIN / card number asked for outright -------------
+        m = next((c for c in _CRED_ASK_RE.finditer(text)
+                  if not _NEGATION_RE.search(text[max(0, c.start() - 18):c.start()])), None)
+        if m and not safety_notice:
+            findings.append(self._f(
+                "my.credential_request", 20, m, text,
+                "Asks you to give your password/PIN/card number", LIKELY))
+
+        # --- money mule: rent out your bank account ----------------------
+        m = _MULE_RE.search(text)
+        if m:
+            findings.append(self._f(
+                "my.account_rental", 20, m, text,
+                "Offer to rent/buy your bank account — money-mule crime", LIKELY))
+
+        # --- donation into a personal account ----------------------------
+        if _DONATION_RE.search(text):
+            m = _PERSONAL_ACC_RE.search(text)
+            if m:
+                findings.append(self._f(
+                    "my.donation_personal", 16, m, text,
+                    "Donation asked into a personal account, not an official one", CAUTION))
+
+        # --- short deadline ("dalam 2 jam"); "24 jam" is in the keyword pack
+        m = _DEADLINE_RE.search(text)
+        if m and m.group(1) != "24":
+            findings.append(Finding(
+                rule="manipulation.urgency", category=self.category, weight=10,
+                snippet=trim_snippet(m.group()), offset=m.start(),
+                detail="Short deadline to make you rush"))
 
         # --- loan with upfront fee ---------------------------------------
         ln = _LOAN_RE.search(text)

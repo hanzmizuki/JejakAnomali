@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     max_log_bytes: int = 5_000_000  # 5 MB
     max_csv_rows: int = 50_000
 
+    # --- "Keputusan salah?" reports (redacted, opt-in) ---
+    feedback_dir: str = str(BASE_DIR.parent / "data" / "feedback")
+
     @property
     def llm_enabled(self) -> bool:
         return bool(self.openai_api_key.strip())

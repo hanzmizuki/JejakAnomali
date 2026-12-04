@@ -7,3 +7,6 @@ venv/
 *.log
 .DS_Store
 Thumbs.db
+
+# opt-in "Keputusan salah?" reports (redacted, but still user data)
+data/feedback/

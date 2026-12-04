@@ -21,6 +21,16 @@ export async function checkMessage(message, lang, url = null) {
   return jsonOrThrow(resp);
 }
 
+/** "Keputusan salah?" report — only called after the user ticks consent. */
+export async function sendFeedback(message, expected, lang) {
+  const resp = await fetch("/api/v1/feedback", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, expected, lang, consent: true }),
+  });
+  return jsonOrThrow(resp);
+}
+
 export async function checkEml(file, lang) {
   const form = new FormData();
   form.append("file", file, file.name);

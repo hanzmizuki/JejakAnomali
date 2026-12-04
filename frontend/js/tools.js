@@ -4,14 +4,14 @@
  *   3. Semak link       -> the link alone through the checker, with the real domain shown
  * The checker page (app.js) owns the mode tiles and calls toolPanel(name).
  * Results reuse the main verdict UI via the onText callback. */
-import { el, clear } from "./safe-dom.js?v=12";
-import { lang } from "./i18n.js?v=12";
-import { icon } from "./icons.js?v=12";
-import { analyzeQr } from "./api.js?v=12";
-import { decodeQrFile, isPaymentQr } from "./qr.js?v=12";
-import { readScreenshot } from "./ocr.js?v=12";
-import { isImage } from "./image-util.js?v=12";
-import { defang } from "./defang.js?v=12";
+import { el, clear } from "./safe-dom.js?v=15";
+import { lang } from "./i18n.js?v=15";
+import { icon } from "./icons.js?v=15";
+import { analyzeQr } from "./api.js?v=15";
+import { decodeQrFile, isPaymentQr } from "./qr.js?v=15";
+import { readScreenshot } from "./ocr.js?v=15";
+import { isImage } from "./image-util.js?v=15";
+import { defang } from "./defang.js?v=15";
 
 const STR = {
   ms: {

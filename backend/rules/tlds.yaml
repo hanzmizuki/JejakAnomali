@@ -22,6 +22,15 @@ suspicious_tlds:
   - fit
   - review
   - stream
+  - site
+  - online
+  - help
+  - cc
+  - win
+  - icu
+  - buzz
+  - cyou
+  - vip
 
 shorteners:
   - bit.ly

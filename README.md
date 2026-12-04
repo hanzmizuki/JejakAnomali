@@ -26,7 +26,7 @@ Open <http://127.0.0.1:8000> — tap **"Cuba contoh: SMS bank palsu"** then
 **Semak sekarang**. For Pro mode open <http://127.0.0.1:8000/pro.html> and
 click **Load sample log**.
 
-Run the test suite (52 tests incl. security + evaluation):
+Run the test suite (138 tests incl. security + evaluation):
 
 ```bash
 python -m pytest tests/ -q
@@ -67,20 +67,45 @@ the verdict — see `SECURITY.md` for the prompt-injection defence.
 - 🕒 **Incident timeline** — findings correlated per user/time window, animated draw-in
 - ⬇️ **Exports** — JSON, Markdown, print (CSV-formula-injection safe)
 
-## 📊 Evaluation (labelled corpus, BM + EN)
+## 📊 Evaluation (labelled Malaysian datasets)
 
-`tests/test_eval.py` runs 30 scam + 30 safe messages through the full
-detector pipeline on every change:
+Accuracy is measured, not guessed. Every message is one JSON line with a
+`scam` / `safe` label, so anyone can add cases without touching code:
 
+| File | What it is |
+|---|---|
+| `tests/corpus/malaysia.jsonl` | 78 realistic Malaysian messages (43 scam, 35 **hard** safe ones: real TAC SMS, bank alerts, Shopee/Pos/LHDN notices, PDRM awareness posts). The rules are tuned on this set. |
+| `tests/corpus/holdout.jsonl` | 24 messages written *after* tuning and never used to tune — the honest score for unseen scams. |
+
+```bash
+python -m tools.evaluate                                   # tuned set
+python -m tools.evaluate tests/corpus/holdout.jsonl        # unseen set
+python -m tools.evaluate -v --json report.json             # every case + saved numbers
 ```
-corpus: 30 scam + 30 safe (BM + EN)
-true positives:   30   false positives:  0
-false negatives:    0   true negatives:  30
-precision: 100.00%    recall: 100.00%
-```
 
-CI floors: recall ≥ 90%, precision ≥ 85%. The log detectors have regression
-corpora for takeover and clean logs.
+Current results (a message counts as *flagged* when the verdict is not green):
+
+| Dataset | Recall (scams caught) | Precision (warnings that were right) |
+|---|---|---|
+| malaysia.jsonl (tuned) | 100% (43/43) | 100% |
+| holdout.jsonl (unseen) | 71% (10/14) | 91% |
+
+The gap between the two is expected for a rule-based checker and is exactly
+why the holdout exists. `tests/test_malaysia_eval.py` fails CI if the tuned
+set drops below 95% or the holdout below 70% recall / 85% precision.
+The older `tests/test_eval.py` (30 + 30 generic BM/EN messages) still runs too.
+
+### Improving it: the loop
+
+1. A user taps **"Keputusan salah?"** under a result, picks the right answer and
+   ticks consent. `POST /api/v1/feedback` strips phone, IC, e-mail, account
+   numbers, codes and link tokens, re-scores the message on the server, and
+   appends one line to `data/feedback/feedback.jsonl` (git-ignored).
+2. Review it: `python -m tools.evaluate data/feedback/feedback.jsonl`.
+3. Move good cases into `malaysia.jsonl`, add or adjust a rule
+   (`backend/rules/*.yaml` or `backend/detectors/lure/malaysia_pack.py`),
+   re-run the evaluation and make sure nothing else broke.
+4. Never tune on `holdout.jsonl`. When it gets stale, write a fresh one.
 
 ## 🗂 Project structure
 

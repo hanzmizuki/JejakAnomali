@@ -1,0 +1,27 @@
+# Holdout set: written AFTER the rules were tuned on malaysia.jsonl, and never
+# used to tune them. Its score is the honest estimate for unseen messages.
+# Do not edit rules to make this file pass — add new cases to malaysia.jsonl.
+{"id": "h-bank-01", "label": "scam", "category": "bank", "lang": "ms", "text": "AmBank: Peranti baharu cuba log masuk ke akaun AmOnline anda. Jika bukan anda, sahkan segera di https://amonline-sahkan.info"}
+{"id": "h-bank-02", "label": "scam", "category": "bank", "lang": "en", "text": "BSN: Your MyRakyat card will expire today. Renew it by giving your card number and expiry date to our officer at 011-2345 6789."}
+{"id": "h-ewallet-01", "label": "scam", "category": "ewallet", "lang": "ms", "text": "Boost: Anda menerima cashback RM88! Log masuk untuk tuntut di boost-cashback.online sebelum jam 12 malam."}
+{"id": "h-parcel-01", "label": "scam", "category": "parcel", "lang": "ms", "text": "Ninja Van: Bungkusan anda menunggu pembayaran kastam RM5.60. Bayar di https://ninjavan-my.net/pay atau ia akan dimusnahkan."}
+{"id": "h-govt-01", "label": "scam", "category": "government", "lang": "ms", "text": "Pegawai SPRM di sini. Akaun bank anda dikaitkan dengan kes rasuah. Sila hubungi Inspektor Lee di 012-778 9012 untuk siasatan segera."}
+{"id": "h-govt-02", "label": "scam", "category": "government", "lang": "ms", "text": "Sumbangan Tunai Rahmah RM2,000 untuk anda. Lengkapkan nombor IC dan akaun bank di https://sara-bantuan.site"}
+{"id": "h-job-01", "label": "scam", "category": "job", "lang": "en", "text": "Hi! I'm from TikTok Shop HR. Simple job: follow our TikTok shops and get RM10 per follow. Up to RM800 daily. Add our Telegram @tiktokhr_my"}
+{"id": "h-invest-01", "label": "scam", "category": "investment", "lang": "ms", "text": "Sertai skim pelaburan forex kami. Pulangan tetap 15% seminggu, modal dijamin selamat. Hubungi ejen di WhatsApp."}
+{"id": "h-love-01", "label": "scam", "category": "love", "lang": "en", "text": "My love, I'm stuck at the airport and they won't release my bag of gold unless I pay RM4,000 clearance. Please bank in today, I will pay you back."}
+{"id": "h-family-01", "label": "scam", "category": "impersonation", "lang": "ms", "text": "Assalamualaikum mak, ni kakak. Phone kakak hilang, ni nombor kawan. Tolong transfer RM600 sekarang, kakak terkandas."}
+{"id": "h-otp-01", "label": "scam", "category": "otp", "lang": "en", "text": "Hey, I accidentally sent my WhatsApp code to your number. Can you send it to me please? It's urgent."}
+{"id": "h-prize-01", "label": "scam", "category": "prize", "lang": "ms", "text": "Tahniah! Anda memenangi Proton X50 dalam cabutan Petronas. Bayar kos penghantaran RM850 untuk menerima hadiah."}
+{"id": "h-loan-01", "label": "scam", "category": "loan", "lang": "en", "text": "Need cash? Personal loan RM5,000-RM50,000 approved in 30 minutes, no documents. Pay processing fee first to release funds."}
+{"id": "h-apk-01", "label": "scam", "category": "apk", "lang": "ms", "text": "Notis saman JPJ anda. Sila muat turun dan buka fail Notis_Saman_JPJ.apk untuk melihat butiran."}
+{"id": "h-s-bank-01", "label": "safe", "category": "bank", "lang": "ms", "text": "RM0 AmBank: Transaksi RM120.00 di SHELL BANGI telah diluluskan menggunakan kad berakhir 4471. Hubungi 03-2178 8888 jika bukan anda."}
+{"id": "h-s-bank-02", "label": "safe", "category": "bank", "lang": "en", "text": "RM0 Hong Leong Bank: Your OTP is 774120 for adding a new payee. Never share your OTP with anyone, including bank staff."}
+{"id": "h-s-ewallet-01", "label": "safe", "category": "ewallet", "lang": "ms", "text": "Boost: Pembayaran RM8.50 kepada KEDAI MAKAN ALI berjaya. Terima kasih kerana menggunakan Boost."}
+{"id": "h-s-parcel-01", "label": "safe", "category": "parcel", "lang": "ms", "text": "Ninja Van: Bungkusan anda dalam perjalanan dan akan sampai hari ini antara 2-6 petang."}
+{"id": "h-s-govt-01", "label": "safe", "category": "government", "lang": "ms", "text": "Bayaran Sumbangan Tunai Rahmah Fasa 4 akan dikreditkan terus ke akaun bank penerima mulai 10 Disember. Tiada tindakan diperlukan."}
+{"id": "h-s-job-01", "label": "safe", "category": "job", "lang": "en", "text": "Thanks for applying for the Barista role. Please come for an interview on Monday at 10am at our Bangsar outlet."}
+{"id": "h-s-family-01", "label": "safe", "category": "family", "lang": "ms", "text": "Kak, duit sewa rumah bulan ni dah transfer ya. Nanti tengok resit dalam group."}
+{"id": "h-s-shop-01", "label": "safe", "category": "shopping", "lang": "en", "text": "Your Grab order receipt: RM32.40 charged to your Visa ending 1123. Thank you!"}
+{"id": "h-s-awareness-01", "label": "safe", "category": "awareness", "lang": "ms", "text": "Bank Negara mengingatkan: jangan sesekali beri nombor kad, PIN atau TAC kepada sesiapa yang menelefon anda."}
+{"id": "h-s-school-01", "label": "safe", "category": "school", "lang": "ms", "text": "Cikgu, anak saya Aiman tak dapat hadir sekolah esok sebab demam. Terima kasih."}

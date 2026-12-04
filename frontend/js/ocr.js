@@ -1,7 +1,7 @@
 /* ocr.js — read text from a chat screenshot in the browser (Tesseract.js,
  * Malay + English). The image never leaves the device. */
-import { loadScript } from "./vendor-load.js?v=12";
-import { fileToBitmap, toCanvas, prepareForOcr } from "./image-util.js?v=12";
+import { loadScript } from "./vendor-load.js?v=15";
+import { fileToBitmap, toCanvas, prepareForOcr } from "./image-util.js?v=15";
 
 let workerPromise = null;
 

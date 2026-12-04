@@ -518,3 +518,22 @@ code { overflow-wrap: anywhere; }
 [data-level="likely"]  { --level: var(--likely); }
 [data-level="scam"]    { --level: var(--scam); }
 [data-level="info"]    { --level: var(--info); }
+
+/* ---------- "Keputusan salah?" report ---------- */
+.fb-consent {
+  display: flex; gap: 12px; align-items: flex-start; cursor: pointer;
+  font-size: calc(15px * var(--step)); line-height: 1.5; color: var(--text-2);
+}
+.fb-check {
+  flex: none; width: 22px; height: 22px; margin-top: 2px;
+  accent-color: var(--accent); cursor: pointer;
+}
+.fb-check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fb-stored {
+  margin: 0; padding: 10px 12px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  white-space: pre-wrap; word-break: break-word; font-size: calc(13px * var(--step));
+  font-family: var(--font-mono); color: var(--text-2);
+}
+.fb-error { color: var(--scam); }
+.fb-panel .seg { max-width: 360px; }

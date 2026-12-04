@@ -2,7 +2,7 @@
  * (verdict + reasons, links defanged, message trimmed) and uses the Web
  * Share API with clipboard fallback. Nothing leaves the device unless the
  * user explicitly shares. */
-import { defang, shorten } from "./defang.js?v=12";
+import { defang, shorten } from "./defang.js?v=15";
 
 export function buildShareText(result, label, whyLabel) {
   const reasons = (result.reasons || []).slice(0, 3).map((r) => r.text);

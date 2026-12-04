@@ -1,0 +1,23 @@
+{"id": "link-01", "label": "scam", "category": "lookalike_domain", "text": "https://mayban2u.com.my/login", "source": "typo-domain of maybank2u (mayban.com case, The Star 2024)"}
+{"id": "link-02", "label": "scam", "category": "lookalike_domain", "text": "https://www.maybank2u-secure.top/verify", "source": "brand+extra-word lookalike, suspicious TLD"}
+{"id": "link-03", "label": "scam", "category": "qr_phishing", "text": "https://tngmoney.cc/login", "source": "TNG eWallet phishing kit domain (documented by researchers)"}
+{"id": "link-04", "label": "scam", "category": "qr_phishing", "text": "https://bantuan.tng-my.online/help", "source": "TNG 'bantuan' fake-support domain"}
+{"id": "link-05", "label": "scam", "category": "payment_relay", "text": "https://duitnow-payment.my-resit.com/pay", "source": "fake DuitNow receipt page"}
+{"id": "link-06", "label": "scam", "category": "shortener", "text": "https://bit.ly/3xYz12Q", "source": "shortener hiding destination"}
+{"id": "link-07", "label": "scam", "category": "ip_literal", "text": "http://185.23.41.99/login", "source": "raw IP host"}
+{"id": "link-08", "label": "scam", "category": "tld", "text": "https://kwsp-fleksibel.my-claim.top", "source": "gov brand + suspicious TLD"}
+{"id": "link-09", "label": "scam", "category": "gov_phish", "text": "https://myjpj-saman.com/bayar", "source": "fake JPJ summons domain"}
+{"id": "link-10", "label": "scam", "category": "apk", "text": "https://tnb-bill.top/TNB.apk", "source": "APK download over chat (banking trojan)"}
+{"id": "link-11", "label": "scam", "category": "lookalike_domain", "text": "https://lhdn-refund.online/claim", "source": "LHDN tax refund phishing"}
+{"id": "link-12", "label": "scam", "category": "stacked_redirect", "text": "https://track.ex-press.my/away?url=https%3A%2F%2Fmaybank2u-verify.xyz", "source": "open-redirect chain"}
+{"id": "link-13", "label": "scam", "category": "punnycode", "text": "https://xn--pypal-4ve.com/login", "source": "punycode paypal lookalike"}
+{"id": "link-14", "label": "scam", "category": "subdomain_spoof", "text": "https://maybank2u.com.my.verify-account.xyz/login", "source": "real brand in subdomain of attacker"}
+{"id": "link-15", "label": "scam", "category": "archive", "text": "https://poslaju-claim.top/resit.rar", "source": "archive delivery of stealer"}
+{"id": "link-safe-01", "label": "safe", "category": "bank", "text": "https://www.maybank2u.com.my/", "source": "genuine Maybank"}
+{"id": "link-safe-02", "label": "safe", "category": "gov", "text": "https://www.lhdn.gov.my/", "source": "genuine LHDN"}
+{"id": "link-safe-03", "label": "safe", "category": "ewallet", "text": "https://www.tngdigital.com.my/", "source": "genuine TNG Digital"}
+{"id": "link-safe-04", "label": "safe", "category": "gov", "text": "https://semakmule.rmp.gov.my/", "source": "PDRM Semak Mule"}
+{"id": "link-safe-05", "label": "safe", "category": "shop", "text": "https://shopee.com.my/", "source": "genuine Shopee"}
+{"id": "link-safe-06", "label": "safe", "category": "docs", "text": "https://docs.python.org/3/library/csv.html", "source": "neutral documentation"}
+{"id": "link-safe-07", "label": "safe", "category": "shop", "text": "https://www.lazada.com.my/", "source": "genuine Lazada"}
+{"id": "link-safe-08", "label": "safe", "category": "url_shortener_ok", "text": "https://wa.me/60321189999", "source": "genuine WA business link format"}

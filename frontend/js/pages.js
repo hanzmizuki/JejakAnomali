@@ -1,9 +1,10 @@
 /* pages.js — controller for the history, learn and settings pages. */
-import { initShell, getPrefs, setTheme, setTextSize, setAnim, setLang, t, lang, onChange } from "./shell.js?v=12";
-import { el, clear } from "./safe-dom.js?v=12";
-import { icon } from "./icons.js?v=12";
-import { pageRise } from "./motion.js?v=12";
-import { SCAMS, RULES } from "./learn-data.js?v=12";
+import { initShell, getPrefs, setTheme, setTextSize, setAnim, setLang, t, lang, onChange } from "./shell.js?v=15";
+import { el, clear } from "./safe-dom.js?v=15";
+import { icon } from "./icons.js?v=15";
+import { pageRise } from "./motion.js?v=15";
+import { SCAMS, RULES } from "./learn-data.js?v=15";
+import { mountQuiz, relabelQuiz } from "./quiz.js?v=15";
 
 const $ = (sel) => document.querySelector(sel);
 const levelIcon = (level) => ({ safe: "check-circle", caution: "alert", likely: "alert", scam: "alert-octagon" }[level] || "info");
@@ -143,6 +144,7 @@ async function boot() {
   setupHistory();
   renderLearn();
   onChange(renderLearn);
+  if ($("#quiz-host")) { mountQuiz($("#quiz-host")); onChange(relabelQuiz); }
   setupSettings();
   pageRise("#main .card, #main .stat, .rules li, .list-row");
 }
