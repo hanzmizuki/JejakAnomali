@@ -44,6 +44,10 @@ class SpoofingDetector:
             if len(token) <= MAX_DOMAIN_LEN:  # RFC 1035 caps a domain at 253
                 candidates.append((m.start(), token))
         for u in urls or []:
+            # strip sentence punctuation that URL regexes capture at the end
+            # ("...visit www.maybank2u.com.my." would otherwise keep the dot
+            # and fail the official-domain check)
+            u = u.rstrip(".,;:!?'\"")
             host = urlsplit(u if "://" in u else "http://" + u).hostname or ""
             if host and len(host) <= MAX_DOMAIN_LEN:
                 # position unknown for separately-supplied URLs; mark -1

@@ -13,10 +13,15 @@ from backend.rules import loader
 # TAC/OTP/PIN is the bank's own notice, not a credential ask.
 _SAFETY_NOTICE_RE = re.compile(
     r"do not share|don'?t share|never share|will never ask|never ask"
-    r"|jangan (?:ber)?kongsi|tidak akan (?:me)?minta|takkan minta",
+    r"|jangan (?:sesekali )?(?:(?:ber)?kongsi|beri(?:kan)?|bagi(?:kan)?|dedahkan)"
+    r"|tidak akan (?:me)?minta|takkan minta|jangan sesekali",
     re.IGNORECASE,
 )
-_CODE_WORDS = {"tac", "otp", "pin", "pin code"}
+# "jangan beri nombor kad/PIN/TAC" is a warning about those secrets, so a
+# bare mention of them is the bank's/authority's own notice, not an ask
+_CODE_WORDS = {"tac", "otp", "pin", "pin code",
+               "nombor kad", "no kad", "card number", "cvv", "cvc",
+               "kad kredit", "credit card", "kad debit", "debit card"}
 _DEMOTED_WEIGHT = 2
 
 

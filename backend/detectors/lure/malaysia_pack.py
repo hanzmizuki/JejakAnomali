@@ -15,6 +15,7 @@ import re
 
 from backend.detectors.base import Finding, trim_snippet
 from backend.detectors.lure.links import _URL_RE
+from backend.rules import loader
 
 I = re.IGNORECASE
 
@@ -39,10 +40,13 @@ _PAY_RE = re.compile(r"\bbayar\w*|\bfee\b|payment|\bpay\b|\bwang\b|\brm\s?\d|cle
 
 # ---- scenario cue sets -------------------------------------------------
 _CODE_REQUEST_RE = re.compile(
-    r"(?:forward|hantar(?:kan)?|kongsi|share|send|bagi|beri(?:kan)?|balas|reply|sebut|bacakan|tell)"
+    r"(?:forward|hantar(?:kan)?|kongsi|share|send|bagi|beri(?:kan)?|balas|reply|sebut|bacakan|tell|type|read)"
     r"\b[^.!?\n]{0,40}\b(?:kod|codes?|tac|otp)\b"
     r"|\b(?:kod|codes?|tac|otp)\b[^.!?\n]{0,40}"
     r"(?:tersilap|salah hantar|wrong number|by mistake|kat saya|pada saya|to me|forward)"
+    # EN: "I (accidentally) sent my WhatsApp code to your number, send it back"
+    r"|(?:accidentally|by (?:mistake|accident))\b[^.!?\n]{0,40}\b(?:sent|send)\b[^.!?\n]{0,40}\b(?:kod|codes?|tac|otp)\b"
+    r"|\b(?:sent|send)\b[^.!?\n]{0,30}\b(?:kod|codes?|tac|otp)\b[^.!?\n]{0,40}\b(?:to (?:your|this|you)|number|by (?:mistake|accident))\b"
     r"|(?:tersilap|salah) hantar kod",
     I,
 )
@@ -124,7 +128,9 @@ _CREDENTIAL_RE = re.compile(
     I,
 )
 _SAFETY_NOTICE_RE = re.compile(
-    r"do not share|don'?t share|never share|will never ask|jangan (?:ber)?kongsi|tidak akan (?:me)?minta", I
+    r"do not share|don'?t share|never share|will never ask"
+    r"|jangan (?:sesekali )?(?:(?:ber)?kongsi|beri(?:kan)?|bagi(?:kan)?|dedahkan)"
+    r"|tidak akan (?:me)?minta|takkan minta|jangan sesekali", I
 )
 
 _PRIZE_RE = re.compile(r"menang|memenangi|hadiah|cabutan bertuah|lucky draw|\bwon\b|\bprize|\bgift\b", I)
@@ -138,7 +144,13 @@ _PAID_RE = re.compile(
 )
 
 _NEW_NUMBER_RE = re.compile(
-    r"nombor baru|nombor baharu|new number|(?:phone|fon|telefon) (?:lama )?(?:rosak|hilang)|tukar nombor", I
+    r"nombor baru|nombor baharu|new number|tukar nombor"
+    # borrowed-number framing: "ni nombor kawan", "this is a friend's number"
+    r"|nombor (?:kawan|member|rakan)|number (?:kawan|member|friend)|friend'?s number"
+    # phone lost/broken with the owner's name in between: "phone kakak hilang",
+    # "fon adik rosak" — allow 0-2 words between the device and the mishap
+    r"|(?:phone|fon|telefon|handphone|hp)\s+(?:\w+\s+){0,2}(?:lama\s+)?(?:rosak|hilang|pecah|tercebur|tenggelam|broken|lost|lost\b)",
+    I,
 )
 _MONEY_ASK_RE = re.compile(
     r"pinjam|transfer|bank[\s-]?in|hantar duit|pindah\w*|send (?:me )?money|\brm\s?\d", I
@@ -168,7 +180,8 @@ _ADDRESS_RE = re.compile(r"alamat|address|kemaskini|kemas kini|dipulangkan|retur
 # asking for a password / PIN / card number outright (by reply, or "enter your
 # PIN to receive money") — the code-only rule above misses these
 _CRED_ASK_RE = re.compile(
-    r"(?:reply|balas|send|hantar(?:kan)?|beri(?:kan)?|bagi|provide|give|masukkan|enter|key in)"
+    r"(?:reply|balas|send|hantar(?:kan)?|beri(?:kan)?|bagi(?:kan)?|memberi|memberikan"
+    r"|provid(?:e|ing)|giv(?:e|ing)|submit(?:ting)?|masukkan|enter|key in|dedahkan)"
     r"\b[^.!?\n]{0,40}(?:kata laluan|password|\bpin\b|nama pengguna|username|nombor kad|card number|\bcvv\b|\bcvc\b)",
     I,
 )
@@ -306,7 +319,7 @@ class MalaysiaPackDetector:
 
         # --- credentials requested together with a link ------------------
         cred = _CREDENTIAL_RE.search(text)
-        if cred and has_url and not safety_notice:
+        if cred and has_url and not safety_notice and not self._all_urls_official(text, urls):
             findings.append(self._f(
                 "my.credential_link", 16, cred, text,
                 "Asks for password/PIN/code and gives a link to enter it", LIKELY))
@@ -384,4 +397,93 @@ class MalaysiaPackDetector:
                 "my.account_lock", 16, lock, text,
                 "Says your account is blocked and tells you to call/click", LIKELY))
 
+        # --- brand named in text + link to a NON-official domain ----------
+        # "AmBank ... sahkan di amonline-sahkan.info": the bank's name is in
+        # the message but the URL does not belong to that bank. Real notices
+        # link to the brand's own domain (or the in-app path), never a
+        # lookalike. Map the URL's host through the alias table first, then
+        # check the same alias/brand appears in the text.
+        if has_url:
+            findings.extend(self._brand_domain_mismatch(text, urls or []))
+
         return findings
+
+
+
+    def _all_urls_official(self, text: str, urls: list[str]) -> bool:
+        """A notice that only links the brand's own domain is the bank's real
+        advisory (change your password at our site), not a phishing ask."""
+        found = list(urls or []) or [m.group() for m in _URL_RE.finditer(text)]
+        if not found:
+            return False
+        try:
+            brands_cfg = loader.brands()
+        except Exception:
+            return False
+        officials = {d.lower() for d in brands_cfg.get("brands") or []}
+        for u in found:
+            m = re.match(r"(?:https?://)?(?:www\.)?([^/:?#]+)", u.strip(), I)
+            if not m:
+                continue
+            host = m.group(1).lower().rstrip(".")
+            if host not in officials:
+                return False
+        return True
+
+    def _brand_domain_mismatch(self, text: str, urls: list[str]) -> list[Finding]:
+        try:
+            brands_cfg = loader.brands()
+        except Exception:
+            return []
+        aliases: dict[str, list[str]] = brands_cfg.get("aliases") or {}
+        officials_all = {d.lower() for d in brands_cfg.get("brands") or []}
+        lowered = text.lower()
+        out: list[Finding] = []
+        for u in urls or list(_URL_RE.findall(text)):
+            m = re.match(r"(?:https?://)?([^/:?#]+)", u.strip(), I)
+            if not m:
+                continue
+            host = m.group(1).lower().removeprefix("www.").rstrip(".")
+            if not host or host in officials_all or _is_ip(host):
+                continue
+            # which brand (if any) does this host claim to belong to?
+            claimed = None
+            for alias, offs in aliases.items():
+                if _host_is_official(host, offs):
+                    claimed = None  # a genuine alias domain — it IS official
+                    break
+                a = alias.lower()
+                labels = host.replace("-", ".").split(".")
+                if any(l == a or (len(a) >= 4 and l.startswith(a)) for l in labels):
+                    claimed = alias
+                    break
+            # also: host embeds a full official brand domain as a label
+            if claimed is None:
+                for off in officials_all:
+                    base = off.split(".")[0]
+                    if len(base) >= 5 and base in host and not _host_is_official(host, [off]):
+                        claimed = off
+                        break
+            if claimed is None:
+                continue
+            # does the text mention that brand (the alias itself or its
+            # official label), so the message is impersonating it?
+            claimed_label = claimed.split(".")[0].lower()
+            alias_names = {claimed.lower(), claimed_label}
+            if not any(n in lowered for n in alias_names):
+                continue
+            out.append(self._f(
+                "my.brand_domain_mismatch", 20, m, text,
+                f"Claims to be {claimed.split('.')[0]} but the link goes to {host}",
+                LIKELY))
+            out[-1].data["brand"] = claimed.split(".")[0]
+        return out
+
+
+def _host_is_official(host: str, officials: list[str]) -> bool:
+    host = host.lower().rstrip(".")
+    return any(host == o or host.endswith("." + o) for o in officials)
+
+
+def _is_ip(host: str) -> bool:
+    return bool(re.match(r"^\d{1,3}(?:\.\d{1,3}){3}$", host))

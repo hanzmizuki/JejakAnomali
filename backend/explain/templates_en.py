@@ -37,6 +37,7 @@ _RULE_TEXT_EN = {
     "my.account_rental": "Offer to rent or buy your bank account — that is a money-mule crime.",
     "my.donation_personal": "Asks for donations into a personal account, not an official one.",
     "my.account_lock": "Says your account is blocked and tells you to call/click from the message.",
+    "my.brand_domain_mismatch": "This message claims to be from {brand} but its link goes to a different domain.",
     "my.courier_link": "Courier asks you to update your address via a link — scam pattern.",
     "manipulation.urgency": "This message tries to make you panic with a tight deadline.",
     "manipulation.authority": "It impersonates an authority so you trust it.",

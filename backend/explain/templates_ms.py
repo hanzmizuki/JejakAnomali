@@ -38,6 +38,7 @@ _RULE_TEXT_MS = {
     "my.account_rental": "Tawaran sewa/jual akaun bank — itu jenayah akaun keldai (mule).",
     "my.donation_personal": "Minta derma ke akaun peribadi, bukan akaun rasmi organisasi.",
     "my.account_lock": "Kata akaun disekat dan suruh hubungi nombor/pautan dalam mesej.",
+    "my.brand_domain_mismatch": "Mesej ini mendakwa dari {brand} tetapi pautannya pergi ke domain lain.",
     "my.courier_link": "Kurier suruh kemas kini alamat melalui pautan — corak penipuan.",
     "manipulation.urgency": "Mesej ini cuba buat anda panik dengan masa yang sempit.",
     "manipulation.authority": "Menyamar sebagai pihak berkuasa supaya anda percaya.",

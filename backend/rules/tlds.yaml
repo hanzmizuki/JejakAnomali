@@ -28,6 +28,7 @@ suspicious_tlds:
   - cc
   - win
   - icu
+  - info
   - buzz
   - cyou
   - vip
