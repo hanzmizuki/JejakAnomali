@@ -1,6 +1,7 @@
 /* render.js — DOM rendering ONLY (never calls fetch).
  * All untrusted content flows through safe-dom's el()/textContent. */
 import { el, clear, highlightedMessage } from "./safe-dom.js";
+import { icon } from "./icons.js";
 import { t, lang } from "./i18n.js";
 import { defang, shorten } from "./defang.js";
 
@@ -9,10 +10,10 @@ const LEVELS = ["safe", "caution", "likely", "scam"];
 export function verdictCard(result) {
   const label = lang() === "ms" ? result.label_ms : result.label_en;
   return el("section", { class: "card verdict-card", "data-level": result.level, "aria-live": "polite" },
-    el("span", { class: "vc-icon", "aria-hidden": "true" }, result.icon),
+    el("span", { class: "vc-icon", "aria-hidden": "true" }, icon(levelIconName(result.level), 34)),
     el("div", {},
       el("div", { class: "verdict-badge", "data-level": result.level },
-        el("span", { class: "v-icon", "aria-hidden": "true" }, result.icon),
+        el("span", { class: "v-icon", "aria-hidden": "true" }, icon(levelIconName(result.level), 20)),
         el("span", {}, label)),
       el("p", { class: "disclaimer" }, t("result.disclaimer"))));
 }
@@ -33,14 +34,14 @@ export function scannerRing(result, scanning = false) {
     viewBox: "0 0 260 260", role: "img",
     "aria-label": `${result ? result.overall_score : ""}`,
   },
-    el("g", { class: "ring-dots", style: "color:var(--level, var(--signal)); transform-origin:130px 130px" }, dots),
+    el("g", { class: "ring-dots-g" }, dots),
     el("circle", { cx: CX, cy: CY, r: 100, fill: "none", stroke: "var(--border)", "stroke-width": 8 }),
     el("circle", {
       class: "ring-arc ring-fill-color", cx: CX, cy: CY, r: 100, fill: "none",
       stroke: "var(--level, var(--brand))", "stroke-width": 8,
       "stroke-linecap": "round", transform: "rotate(-90 130 130)",
       "stroke-dasharray": CIRC, "stroke-dashoffset": CIRC,
-      style: "opacity:0",
+      class: "ring-arc-el",
     }));
   const label = result ? (lang() === "ms" ? result.label_ms : result.label_en) : t("result.scanning");
   const wrap = el("div", { class: "ring-wrap", "data-level": result ? result.level : "" },
@@ -54,16 +55,16 @@ export function scannerRing(result, scanning = false) {
 export function reasonsPanel(result) {
   const items = (result.reasons || []).map((r) =>
     el("li", { class: "reason", "data-level": result.level },
-      el("span", { class: "r-icon", "aria-hidden": "true" }, r.icon || "⚠️"),
+      el("span", { class: "r-icon", "aria-hidden": "true" }, icon(reasonIconName(r))),
       el("span", {}, r.text)));
   return el("section", { class: "stack rg-left", "aria-label": t("result.why") },
     el("h2", {}, t("result.why")),
-    el("ul", { class: "stack", style: "list-style:none;padding:0;margin:0" }, items));
+    el("ul", { class: "stack plain-list" }, items));
 }
 
 export function whatToDoPanel(result) {
   const items = (result.recommendations || []).map((r) =>
-    el("li", {}, el("span", { class: "c-box", "aria-hidden": "true" }, "☐"), el("span", {}, r)));
+    el("li", {}, el("span", { class: "c-box", "aria-hidden": "true" }, icon("check-circle", 16)), el("span", {}, r)));
   return el("section", { class: "stack rg-right", "data-level": result.level, "aria-label": t("result.what") },
     el("h2", {}, t("result.what")),
     el("ul", { class: "checklist" }, items));
@@ -82,7 +83,7 @@ export function originalMessage(result, messageText) {
 export function shareButton(result, onClick) {
   const label = lang() === "ms" ? result.label_ms : result.label_en;
   return el("button", { class: "btn btn-primary", onclick: onClick },
-    "📤 ", t("action.share"));
+    icon("share", 18), " ", t("action.share"));
 }
 
 export function techDetails(result) {
@@ -94,10 +95,10 @@ export function techDetails(result) {
         el("span", {}, cat.label),
         el("strong", {}, `${cat.score}`)),
       el("div", { class: "cb-track" },
-        el("div", { class: "cb-fill", style: `width:${cat.score}%` })));
+        el("div", { class: "cb-fill-el", style: `width:${cat.score}%` })));
     body.append(bar);
     if (cat.findings.length) {
-      body.append(el("ul", { class: "stack", style: "list-style:none;padding:0;font-size:.85rem;color:var(--text-muted)" },
+      body.append(el("ul", { class: "stack plain-list-sm" },
         cat.findings.map((f) => el("li", {},
           `${f.rule} (+${f.weight}) — `,
           el("code", {}, f.snippet || f.detail || "")))));
@@ -129,15 +130,29 @@ export function techDetails(result) {
 
 export function helpPanel() {
   return el("section", { class: "card stack" },
-    el("h2", {}, "🆘 ", t("help.title")),
+    el("h2", {}, icon("alert", 22), " ", t("help.title")),
     el("ul", { class: "checklist" },
-      el("li", {}, el("span", { class: "c-box" }, "☎"), el("span", {}, t("help.nsrc"))),
-      el("li", {}, el("span", { class: "c-box" }, "🔎"), el("span", {}, t("help.semakMule"))),
-      el("li", {}, el("span", { class: "c-box" }, "🏦"), el("span", {}, t("help.bank")))));
+      el("li", {}, el("span", { class: "c-box" }, icon("phone", 16)), el("span", {}, t("help.nsrc"))),
+      el("li", {}, el("span", { class: "c-box" }, icon("search", 16)), el("span", {}, t("help.semakMule"))),
+      el("li", {}, el("span", { class: "c-box" }, icon("bank", 16)), el("span", {}, t("help.bank")))));
 }
 
 export function errorPanel(message, retryFn) {
   return el("section", { class: "notice stack", role: "alert" },
     el("p", {}, message || t("error.generic")),
-    el("button", { class: "btn btn-secondary", onclick: retryFn }, "↻ ", t("action.retry")));
+    el("button", { class: "btn btn-secondary", onclick: retryFn }, icon("refresh", 18), " ", t("action.retry")));
+}
+
+function levelIconName(level) {
+  return { safe: "check-circle", caution: "alert", likely: "alert", scam: "alert-octagon" }[level] || "alert";
+}
+
+function reasonIconName(r) {
+  const rule = r.rule || "";
+  if (rule.startsWith("spoofing") || rule.startsWith("links")) return "link";
+  if (rule.startsWith("my.")) return "flag";
+  if (rule.includes("credential")) return "key";
+  if (rule.includes("urgency")) return "clock";
+  if (rule.includes("secrecy")) return "lock";
+  return "alert";
 }

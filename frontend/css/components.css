@@ -217,3 +217,80 @@ textarea::placeholder { color: var(--text-muted); }
   vertical-align: middle; margin-left: var(--sp-2);
   text-transform: uppercase; letter-spacing: .04em;
 }
+
+/* ---- CSP-safe utility classes (replaced former inline styles) ---- */
+.st-chip-row { align-self: flex-start; }
+.summary-btn { cursor: pointer; }
+.timeline-line {
+  position: absolute; left: 10px; top: 6px; bottom: 6px;
+  width: 2px; background: var(--border-strong);
+  transform-origin: top; transform: scaleY(0);
+}
+.export-bar { display: flex; flex-direction: row; gap: var(--sp-2); flex-wrap: wrap; }
+.ring-dots-g {
+  color: var(--level, var(--signal));
+  transform-origin: 130px 130px;
+}
+.ring-arc-el { opacity: 0; }
+.plain-list { list-style: none; padding: 0; margin: 0; }
+.plain-list-sm {
+  list-style: none; padding: 0; margin: 0;
+  font-size: .85rem; color: var(--text-muted);
+}
+.cb-fill-el { height: 100%; border-radius: var(--pill); background: var(--level, var(--brand)); transition: width .6s ease; }
+.history-card { padding: var(--sp-3) var(--sp-4); }
+.history-row { display: flex; justify-content: space-between; gap: var(--sp-2); align-items: center; }
+.mb0 { margin: 0; }
+.mt6 { margin-top: 6px; }
+.evidence-pre {
+  overflow-x: auto; font-family: var(--font-mono);
+  font-size: .75rem; color: var(--text-muted); margin: 0;
+}
+
+/* ---- form layout helpers (from HTML inline styles) ---- */
+.setting-field { display: grid; gap: 4px; }
+.setting-check {
+  display: flex; gap: var(--sp-2); align-items: center; cursor: pointer;
+}
+.setting-check input[type="checkbox"] { width: auto; min-height: 0; }
+.row { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.row-gap { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-2); }
+.mb16 { margin-bottom: var(--sp-4); }
+.mt16 { margin-top: var(--sp-4); }
+.file-label { cursor: pointer; }
+.file-hidden { display: none; }
+.file-inline { display: block; margin-top: 4px; }
+.log-input {
+  min-height: 240px;
+  font-family: var(--font-mono);
+  font-size: .8rem;
+}
+
+/* ---- icons ---- */
+.icon { vertical-align: -3px; flex: none; }
+.tb-icon .icon { display: block; margin: 0 auto; }
+.c-box .icon { display: block; }
+.r-icon { display: inline-flex; align-items: center; }
+
+/* ---- severity dot (replaces emoji dots in Pro anomaly cards) ---- */
+.sev-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  display: inline-block; flex: none; margin-top: 4px;
+}
+.sev-dot[data-sev="high"] { background: var(--scam); }
+.sev-dot[data-sev="mid"]  { background: var(--likely); }
+.sev-dot[data-sev="low"]  { background: var(--caution); }
+.sev-dot[data-sev="info"] { background: var(--safe); }
+
+/* ---- styled file-upload (replaces default "Choose File") ---- */
+.file-btn {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  min-height: 48px; padding: var(--sp-2) var(--sp-6);
+  border-radius: var(--pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2); color: var(--text);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.file-btn:hover { border-color: var(--brand); }
+.file-btn input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.file-btn .fb-name { color: var(--text-muted); font-weight: 400; font-size: .85rem; }

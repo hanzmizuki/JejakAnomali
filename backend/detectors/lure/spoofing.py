@@ -18,6 +18,11 @@ _DOMAIN_RE = re.compile(
 )
 _EMAIL_RE = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)", re.IGNORECASE)
 
+# Real domains never exceed 253 chars (RFC 1035); longer "domain-ish"
+# regex matches are hostile padding — skip them before expensive
+# Levenshtein comparisons (ReDoS-flavoured DoS defence).
+MAX_DOMAIN_LEN = 253
+
 # Brand words that scammers love to put in display names / sender names
 _BRAND_NAME_RE_CACHE: dict[str, re.Pattern] = {}
 
@@ -35,10 +40,12 @@ class SpoofingDetector:
 
         candidates: list[tuple[int, str]] = []  # (offset, domain)
         for m in _DOMAIN_RE.finditer(text):
-            candidates.append((m.start(), m.group().lower()))
+            token = m.group().lower()
+            if len(token) <= MAX_DOMAIN_LEN:  # RFC 1035 caps a domain at 253
+                candidates.append((m.start(), token))
         for u in urls or []:
             host = urlsplit(u if "://" in u else "http://" + u).hostname or ""
-            if host:
+            if host and len(host) <= MAX_DOMAIN_LEN:
                 # position unknown for separately-supplied URLs; mark -1
                 candidates.append((-1, host.lower()))
 

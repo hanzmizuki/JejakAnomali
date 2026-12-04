@@ -7,6 +7,7 @@
   <meta name="color-scheme" content="dark light">
   <title>JejakAnomali — Semak dulu, baru klik</title>
   <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/layout.css">
@@ -30,52 +31,59 @@
 
     <div class="app-body">
       <nav class="app-side" aria-label="Utama">
-        <a href="/" aria-current="page">🔍 <span>Semak</span></a>
-        <a href="/history.html">🕘 <span>Sejarah</span></a>
-        <a href="/learn.html">🎓 <span>Belajar</span></a>
-        <a href="/settings.html">⚙️ <span>Tetapan</span></a>
+        <a href="/" aria-current="page"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> <span>Semak</span></a>
+        <a href="/history.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg> <span>Sejarah</span></a>
+        <a href="/learn.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg> <span>Belajar</span></a>
+        <a href="/settings.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg> <span>Tetapan</span></a>
       </nav>
 
       <main class="app-main">
-        <section class="card stack">
-          <h1>🛡️ Semak mesej sebelum klik</h1>
-          <p class="disclaimer" data-i18n="footer.privacyLong">
-            Semua analisis dibuat oleh peraturan tetap di server ini. Mesej tidak disimpan. Pautan tidak dilawati.
-          </p>
-          <textarea id="message-input" data-i18n-ph="input.placeholder"
-            placeholder="Tampal mesej, SMS atau link yang mencurigakan di sini…" aria-label="Mesej untuk disemak"></textarea>
-          <div class="stack" id="notice-host" aria-live="polite"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-secondary" id="paste-btn">📋 Tampal</button>
-            <button class="btn btn-ghost" id="clear-btn">✕ Padam</button>
-          </div>
-          <div>
-            <span class="disclaimer">Cuba contoh:</span>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-              <button class="chip" data-example="bank">📱 SMS bank palsu</button>
-              <button class="chip" data-example="parcel">📦 Penipuan parcel</button>
-              <button class="chip" data-example="job">💼 Tawaran kerja</button>
-              <button class="chip" data-example="safe">✅ Mesej selamat</button>
+        <div class="home-hero">
+          <section class="card stack hero-input">
+            <h1><svg class="icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> Semak mesej sebelum klik</h1>
+            <p class="disclaimer" data-i18n="footer.privacyLong">
+              Semua analisis dibuat oleh peraturan tetap di server ini. Mesej tidak disimpan. Pautan tidak dilawati.
+            </p>
+            <textarea id="message-input" data-i18n-ph="input.placeholder"
+              placeholder="Tampal mesej, SMS atau link yang mencurigakan di sini…" aria-label="Mesej untuk disemak"></textarea>
+            <div class="stack" id="notice-host" aria-live="polite"></div>
+            <div class="row">
+              <button class="btn btn-secondary" id="paste-btn"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14h6"/><path d="M9 10h6"/></svg> Tampal</button>
+              <button class="btn btn-ghost" id="clear-btn"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg> Padam</button>
             </div>
-          </div>
-          <label class="disclaimer">
-            Atau muat naik fail .eml
-            <input type="file" id="eml-input" accept=".eml,message/rfc822" style="display:block;margin-top:4px">
-          </label>
-          <div class="sticky-cta">
-            <button class="btn btn-primary" id="check-btn">🔎 Semak sekarang</button>
-          </div>
-        </section>
+            <div>
+              <span class="disclaimer">Cuba contoh:</span>
+              <div class="row-gap">
+                <button class="chip" data-example="bank"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> SMS bank palsu</button>
+                <button class="chip" data-example="parcel"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg> Penipuan parcel</button>
+                <button class="chip" data-example="job"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg> Tawaran kerja</button>
+                <button class="chip" data-example="safe"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Mesej selamat</button>
+              </div>
+            </div>
+            <label class="disclaimer">
+              Atau muat naik fail .eml
+              <span class="file-btn">
+                <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                Pilih fail .eml
+                <input type="file" id="eml-input" accept=".eml,message/rfc822">
+              </span>
+            </label>
+            <div class="sticky-cta">
+              <button class="btn btn-primary" id="check-btn"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Semak sekarang</button>
+            </div>
+          </section>
+          <div class="hero-ring" id="hero-ring"></div>
+        </div>
 
-        <div id="result-host" class="stack" style="margin-top:16px"></div>
+        <div id="result-host" class="stack mt16"></div>
       </main>
     </div>
 
     <nav class="tab-bar" aria-label="Utama">
-      <a href="/" aria-current="page"><span class="tb-icon" aria-hidden="true">🔍</span>Semak</a>
-      <a href="/history.html"><span class="tb-icon" aria-hidden="true">🕘</span>Sejarah</a>
-      <a href="/learn.html"><span class="tb-icon" aria-hidden="true">🎓</span>Belajar</a>
-      <a href="/settings.html"><span class="tb-icon" aria-hidden="true">⚙️</span>Tetapan</a>
+      <a href="/" aria-current="page"><span class="tb-icon"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>Semak</a>
+      <a href="/history.html"><span class="tb-icon"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>Sejarah</a>
+      <a href="/learn.html"><span class="tb-icon"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span>Belajar</a>
+      <a href="/settings.html"><span class="tb-icon"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>Tetapan</a>
     </nav>
 
     <footer class="app-footer">

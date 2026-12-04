@@ -107,7 +107,11 @@ function setBusy(busy) {
 
 function resetResult() {
   state.result = null;
-  clear($("#result-host"));
+  const host = $("#result-host");
+  if (host) host.removeAttribute("aria-busy");
+  clear(host);
+  const idle = renderHeroRing();
+  if (idle) state.currentAnim = ringScanning(idle.querySelector(".ring-dots"));
 }
 
 async function runCheck(message, emlFile = null) {
@@ -125,11 +129,13 @@ async function runCheck(message, emlFile = null) {
   const host = $("#result-host");
   clear(host);
 
-  // scanning state: ring + stop any previous loop
+  // scanning state: the hero ring itself spins; stop any previous loop
   if (state.currentAnim) { state.currentAnim.pause(); state.currentAnim = null; }
-  const ring = render.scannerRing(null, true);
-  host.append(el("section", { class: "card stack", "aria-busy": "true" }, ring));
-  state.currentAnim = ringScanning(ring.querySelector(".ring-dots")) || state.currentAnim;
+  const ring = renderHeroRing(null);
+  if (ring) {
+    host.setAttribute("aria-busy", "true");
+    state.currentAnim = ringScanning(ring.querySelector(".ring-dots")) || state.currentAnim;
+  }
 
   try {
     const result = emlFile
@@ -151,13 +157,13 @@ async function runCheck(message, emlFile = null) {
 function renderResult(result) {
   const host = $("#result-host");
   clear(host);
+  host.removeAttribute("aria-busy");
 
-  const ring = render.scannerRing(result);
+  const ring = renderHeroRing(result);
   const grid = el("div", { class: "result-grid" },
     el("div", { class: "rg-left stack" },
       render.verdictCard(result),
       render.reasonsPanel(result)),
-    el("div", { class: "rg-ring" }, ring),
     el("div", { class: "rg-right stack" },
       render.whatToDoPanel(result),
       render.shareButton(result, onShare),
@@ -205,11 +211,25 @@ function relabel() {
   if (state.result) renderResult(state.result);
 }
 
+function renderHeroRing(result = null) {
+  const host = $("#hero-ring");
+  if (!host) return null;
+  clear(host);
+  const ring = render.scannerRing(result);
+  host.append(ring);
+  return ring;
+}
+
 async function boot() {
   initTheme();
   wireControls();
   await i18nInit();
   onChange(relabel);
+  const idleRing = renderHeroRing();
+  if (idleRing) {
+    // gentle idle orbit on the hero ring; stops on first check
+    state.currentAnim = ringScanning(idleRing.querySelector(".ring-dots"));
+  }
   pageRise("main .card");
 }
 

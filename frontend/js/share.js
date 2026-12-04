@@ -7,7 +7,7 @@ import { defang, shorten } from "./defang.js";
 export function buildShareText(result, label, whyLabel) {
   const reasons = (result.reasons || []).slice(0, 3).map((r) => r.text);
   const lines = [
-    `⚠️ ${label} — JejakAnomali`,
+    `[!] ${label} — JejakAnomali (scam warning)`,
     "",
     ...reasons.map((r) => `• ${r}`),
   ];

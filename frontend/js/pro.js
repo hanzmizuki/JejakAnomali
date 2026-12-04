@@ -2,6 +2,7 @@
  * anomaly cards → incident timeline → exports. */
 import { analyzeLogs, uploadLogs, sampleLog } from "./api.js";
 import { el, clear } from "./safe-dom.js";
+import { icon } from "./icons.js";
 import { pageRise, drawTimeline } from "./motion.js";
 import { init as i18nInit, t } from "./i18n.js";
 
@@ -14,7 +15,7 @@ const SEV_LEVEL = (sev) => (sev >= 8 ? "scam" : sev >= 6 ? "likely" : sev >= 4 ?
 
 function parseReportCard(report) {
   return el("section", { class: "card stack" },
-    el("h2", {}, "🧾 ", t("pro.parseReport")),
+    el("h2", {}, icon("file-text", 22), " ", t("pro.parseReport")),
     el("div", { class: "stat-strip" },
       tile("format", report.format.toUpperCase()),
       tile("lines", report.total_lines),
@@ -32,7 +33,7 @@ function tile(label, value) {
 
 function statsCard(stats) {
   return el("section", { class: "card stack" },
-    el("h2", {}, "📈 ", t("pro.stats")),
+    el("h2", {}, icon("chart", 22), " ", t("pro.stats")),
     el("div", { class: "stat-strip" },
       tile("events", stats.events_total),
       tile("users", stats.unique_users),
@@ -41,28 +42,28 @@ function statsCard(stats) {
       tile("findings", stats.findings),
       tile("incidents", stats.incidents)),
     Object.entries(stats.by_type || {}).map(([type, n]) =>
-      el("span", { class: "st-chip", style: "align-self:flex-start" }, `${type}: ${n}`)));
+      el("span", { class: "st-chip st-chip-row" }, `${type}: ${n}`)));
 }
 
 function anomalyCards(anomalies) {
   if (!anomalies.length) {
-    return el("section", { class: "notice ok" }, el("p", {}, "✓ ", t("pro.noAnomalies")));
+    return el("section", { class: "notice ok" }, el("p", {}, "\u2713 ", t("pro.noAnomalies")));
   }
   return el("section", { class: "card stack" },
-    el("h2", {}, "🚨 ", t("pro.anomalies"), ` (${anomalies.length})`),
-    anomalies.map((a) => el("div", {
-      class: "reason", "data-level": SEV_LEVEL(a.severity),
-    },
-      el("span", { class: "r-icon" }, a.severity >= 8 ? "🔴" : a.severity >= 6 ? "🟠" : a.severity >= 4 ? "🟡" : "🟢"),
-      el("div", {},
-        el("strong", {}, `${a.type} · sev ${a.severity}`),
-        el("p", { style: "margin:4px 0 0" }, a.summary),
-        a.evidence.length ? el("details", { style: "margin-top:6px" },
-          el("summary", { class: "disclaimer", style: "cursor:pointer" }, "Evidence rows"),
-          el("pre", {
-            style: "overflow-x:auto;font-family:var(--font-mono);font-size:.75rem;color:var(--text-muted)",
-          }, a.evidence.map((e) => e.raw).join("
-"))) : null)));)));
+    el("h2", {}, "\u{1F6A8} ", t("pro.anomalies"), ` (${anomalies.length})`),
+    anomalies.map((a) =>
+      el("div", { class: "reason", "data-level": SEV_LEVEL(a.severity) },
+        el("span", { class: "r-icon" },
+          a.severity >= 8 ? "\u{1F534}" : a.severity >= 6 ? "\u{1F7E0}" : a.severity >= 4 ? "\u{1F7E1}" : "\u{1F7E2}"),
+        el("div", {},
+          el("strong", {}, `${a.type} \u00B7 sev ${a.severity}`),
+          el("p", { class: "mb0" }, a.summary),
+          a.evidence.length
+            ? el("details", { class: "mt6" },
+                el("summary", { class: "disclaimer" }, "Evidence rows"),
+                el("pre", { class: "evidence-pre" },
+                  a.evidence.map((e) => e.raw).join("\n")))
+            : null))));
 }
 
 function timelineCard(incidents) {
@@ -77,7 +78,7 @@ function timelineCard(incidents) {
       el("p", {}, inc.summary),
       inc.ips.length ? el("p", { class: "disclaimer" }, "IPs: " + inc.ips.join(", ")) : null,
       inc.events.length ? el("details", {},
-        el("summary", { class: "disclaimer", style: "cursor:pointer" }, `${inc.events.length} events`),
+        el("summary", { class: "disclaimer summary-btn" }, `${inc.events.length} events`),
         el("div", { class: "table-wrap" },
           el("table", { class: "data" },
             el("thead", {}, el("tr", {},
@@ -92,25 +93,25 @@ function timelineCard(incidents) {
               el("td", {}, el("code", {}, e.resource || "—")))))))) : null)));
 
   const card = el("section", { class: "card stack", "aria-label": t("pro.timeline") },
-    el("h2", {}, "🕒 ", t("pro.timeline"), ` (${incidents.length})`),
+    el("h2", {}, icon("clock", 22), " ", t("pro.timeline"), ` (${incidents.length})`),
     el("div", { class: "timeline" },
-      el("span", { class: "timeline-line", style: "position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:var(--border-strong);transform-origin:top;transform:scaleY(0)" }),
+      el("span", { class: "timeline-line" }),
       items));
   return card;
 }
 
 function exportBar(result) {
-  return el("div", { class: "stack", style: "flex-direction:row;display:flex;gap:8px;flex-wrap:wrap" },
-    el("button", { class: "btn btn-secondary", onclick: () => downloadJSON(result) }, "⬇ JSON"),
-    el("button", { class: "btn btn-secondary", onclick: () => downloadMarkdown(result) }, "⬇ Markdown"),
-    el("button", { class: "btn btn-secondary", onclick: () => window.print() }, "🖨 Print"));
+  return el("div", { class: "export-bar" },
+    el("button", { class: "btn btn-secondary", onclick: () => downloadJSON(result) }, icon("download", 18), " JSON"),
+    el("button", { class: "btn btn-secondary", onclick: () => downloadMarkdown(result) }, icon("download", 18), " Markdown"),
+    el("button", { class: "btn btn-secondary", onclick: () => window.print() }, icon("printer", 18), " Print"));
 }
 
 function narrativeCard(result) {
   const src = result.narrative && result.narrative.source === "llm"
     ? t("shared.source.llm") : t("shared.source.fallback");
   return el("section", { class: "card stack" },
-    el("h2", {}, "🧠 Summary"),
+    el("h2", {}, icon("brain", 22), " Summary"),
     el("p", {}, result.narrative ? result.narrative.text : "",
       el("span", { class: "src-badge" }, src)));
 }

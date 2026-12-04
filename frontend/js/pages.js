@@ -1,6 +1,7 @@
 /* pages.js — small shared controller for history / learn / settings pages. */
 import { init as i18nInit, t, lang, setLang, onChange } from "./i18n.js";
 import { el, clear } from "./safe-dom.js";
+import { icon } from "./icons.js";
 import { pageRise } from "./motion.js";
 
 function initChrome() {
@@ -62,13 +63,13 @@ async function boot() {
       historyHost.append(el("p", { class: "disclaimer" }, t("history.empty")));
     } else {
       historyHost.append(...history.map((h) =>
-        el("div", { class: "card stack", "data-level": h.level, style: "padding:12px 16px" },
-          el("div", { style: "display:flex;justify-content:space-between;gap:8px;align-items:center" },
+        el("div", { class: "card stack history-card", "data-level": h.level },
+          el("div", { class: "history-row" },
             el("span", { class: "verdict-badge", "data-level": h.level },
-              el("span", { class: "v-icon" }, h.level === "safe" ? "🟢" : h.level === "caution" ? "🟡" : h.level === "likely" ? "🟠" : "🔴"),
+              el("span", { class: "v-icon" }, icon(levelIcon(h.level), 18)),
               el("span", {}, `${h.score} · ${h.label}`)),
             el("span", { class: "disclaimer" }, new Date(h.at).toLocaleString())),
-          el("p", { class: "disclaimer", style: "margin:0" }, h.preview || "(.eml)"))));
+          el("p", { class: "disclaimer mb0" }, h.preview || "(.eml)"))));
     }
     const clearBtn = document.querySelector("#clear-history");
     if (clearBtn) clearBtn.addEventListener("click", () => {
@@ -116,3 +117,7 @@ async function boot() {
 }
 
 document.addEventListener("DOMContentLoaded", boot);
+
+function levelIcon(level) {
+  return { safe: "check-circle", caution: "alert", likely: "alert", scam: "alert-octagon" }[level] || "alert";
+}
