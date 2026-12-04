@@ -61,7 +61,7 @@ async def llm_narrative(findings_summary: str, message: str, lang: str,
         async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
             resp = await client.post(
                 f"{settings.llm_base_url.rstrip('/')}/chat/completions",
-                headers={"Authorization": f"Bearer {settings.openai_api_key}"},
+                headers={"Authorization": f"Bearer {settings.api_key}"},
                 json={
                     "model": settings.llm_model,
                     "temperature": 0.2,

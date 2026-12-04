@@ -1,0 +1,16 @@
+From: "Maybank2u" <alert@maybank2u.com.my>
+Reply-To: maybank-support@secure-mail.top
+Return-Path: <bounce@mailer-xyz.top>
+To: pelanggan@example.com
+Subject: Akaun anda telah disekat sementara
+Authentication-Results: mx.example.com; spf=fail smtp.mailfrom=mailer-xyz.top; dkim=fail; dmarc=fail
+Content-Type: text/plain; charset=utf-8
+
+Pelanggan yang dihormati,
+
+Akaun Maybank2u anda telah disekat sementara kerana aktiviti mencurigakan.
+Sila sahkan identiti anda dalam masa 24 jam di http://maybank2u-verify.top/login
+atau akaun anda akan ditutup.
+
+Terima kasih,
+Maybank2u

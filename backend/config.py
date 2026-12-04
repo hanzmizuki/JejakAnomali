@@ -16,10 +16,23 @@ class Settings(BaseSettings):
     )
 
     # --- optional LLM narrative layer (OFF by default) ---
+    # Any OpenAI-compatible Chat Completions API. Set the key ONLY in .env
+    # (git-ignored) — never in code. LLM_API_KEY wins; OPENAI_API_KEY still works.
+    llm_api_key: str = ""
     openai_api_key: str = ""
-    llm_base_url: str = "https://api.openai.com/v1"
-    llm_model: str = "gpt-4o-mini"
-    llm_timeout_seconds: float = 15.0
+    llm_base_url: str = "https://api.ilmu.ai/v1"
+    llm_model: str = "ilmu-glm-5.3"
+    llm_timeout_seconds: float = 20.0
+    # the AI second opinion runs on EVERY check, so it gets a short budget:
+    # past this the rules result is shown without it
+    ai_timeout_seconds: float = 8.0
+
+    # --- Spamhaus Domain Blocklist (link hostnames only, via DNS) ---
+    # Free public mirror for low-volume non-commercial use; a Data Query
+    # Service key (SPAMHAUS_DQS_KEY) switches to <key>.dbl.dq.spamhaus.net.
+    spamhaus_enabled: bool = True
+    spamhaus_dqs_key: str = ""
+    spamhaus_timeout_seconds: float = 2.5
 
     # --- server ---
     host: str = "127.0.0.1"
@@ -41,7 +54,11 @@ class Settings(BaseSettings):
 
     @property
     def llm_enabled(self) -> bool:
-        return bool(self.openai_api_key.strip())
+        return bool(self.api_key)
+
+    @property
+    def api_key(self) -> str:
+        return (self.llm_api_key or self.openai_api_key).strip()
 
     @property
     def cors_origins(self) -> list[str]:

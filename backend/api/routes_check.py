@@ -1,6 +1,7 @@
 """POST /api/v1/check — Simple mode scam triage (works for Pro too)."""
 from __future__ import annotations
 
+import asyncio
 import re
 import time
 
@@ -11,7 +12,8 @@ from backend.detectors.base import Finding
 from backend.detectors.lure import LURE_DETECTORS
 from backend.eml_parser import parse_eml
 from backend.explain import templates_en, templates_ms
-from backend.explain.llm import llm_narrative
+from backend.explain.ai_check import ai_review, apply_ai
+from backend.reputation import spamhaus
 from backend.schemas import CheckResponse
 from backend.scoring import score_lure
 from backend.security import RateLimiter, friendly_error_response, escape_csv_cell
@@ -26,9 +28,44 @@ def _defang(url: str) -> str:
     return url.replace("http", "hxxp").replace("https", "hxxps").replace(".", "[.]")
 
 
-async def _analyze(message: str, url: str | None, lang: str, eml_meta: dict | None) -> dict:
+# Spamhaus DBL listing → finding. "bad" listings set a floor; "abused-legit"
+# (a real site that was hacked) only nudges the score, as Spamhaus advises.
+_SPAMHAUS_RULES = {
+    ("phish", "bad"): ("links.spamhaus_phish", 30, 80),
+    ("malware", "bad"): ("links.spamhaus_malware", 30, 80),
+    ("botnet", "bad"): ("links.spamhaus_malware", 30, 80),
+    ("spam", "bad"): ("links.spamhaus_spam", 22, 55),
+}
+_SPAMHAUS_ABUSED = ("links.spamhaus_abused", 14, 30)
+
+
+def _spamhaus_findings(rep: dict, message: str) -> list[Finding]:
+    out: list[Finding] = []
+    for hit in rep.get("listed", []):
+        rule, weight, floor = _SPAMHAUS_RULES.get((hit["category"], hit["severity"]), _SPAMHAUS_ABUSED)
+        offset = message.lower().find(hit["host"])
+        out.append(Finding(rule, "links", weight, hit["host"], max(offset, 0),
+                           f"Spamhaus DBL lists {hit['host']} ({hit['category']}, {hit['code']})",
+                           {"floor": floor, "host": hit["host"], "category": hit["category"]}))
+    return out
+
+
+async def _no_ai() -> None:
+    return None
+
+
+async def _analyze(message: str, url: str | None, lang: str, eml_meta: dict | None,
+                   use_ai: bool | None = None) -> dict:
+    """Three layers, decided together:
+      1. rules (always; the judge),
+      2. Spamhaus DBL for link hostnames (when there is a link),
+      3. AI second opinion (whenever the server has an AI key) — redacted,
+         raise-only, ignored on error or timeout.
+    2 and 3 run at the same time so the wait is the slower of the two."""
     settings = get_settings()
     started = time.perf_counter()
+    if use_ai is None:
+        use_ai = settings.llm_enabled
 
     urls: list[str] = [m.group() for m in _URL_RE.finditer(message)]
     if url:
@@ -60,7 +97,15 @@ async def _analyze(message: str, url: str | None, lang: str, eml_meta: dict | No
     else:
         message_for_analysis = message
 
+    reputation, opinion = await asyncio.gather(
+        spamhaus.check_urls(urls),
+        ai_review(message_for_analysis, lang) if use_ai else _no_ai(),
+    )
+    findings.extend(_spamhaus_findings(reputation, message))
+
     scoring = score_lure(findings)
+    # AI can only raise "safe" -> "caution", never lower a warning
+    ai_block = apply_ai(scoring, opinion) if use_ai else None
 
     tmpl = templates_ms if lang == "ms" else templates_en
     reasons = _top_reasons(findings, tmpl, lang)
@@ -68,15 +113,7 @@ async def _analyze(message: str, url: str | None, lang: str, eml_meta: dict | No
                        else tmpl.recommendations_en)(scoring["level"])
     fallback = (tmpl.narrative_ms if lang == "ms" else tmpl.narrative_en)(scoring)
 
-    findings_summary = "; ".join(
-        f"{c['label']}={c['score']} " + ", ".join(
-            f"{fl['rule']}({fl['snippet'][:40]})" for fl in c["findings"][:4]
-        ) for c in scoring["categories"] if c["score"] > 0
-    ) or "no findings"
-
-    narrative = await llm_narrative(
-        findings_summary, message_for_analysis, lang, fallback, scoring["level"]
-    )
+    narrative = {"text": fallback, "source": "fallback", "model": ""}
 
     links_table = [
         {
@@ -93,6 +130,8 @@ async def _analyze(message: str, url: str | None, lang: str, eml_meta: dict | No
         "narrative": narrative,
         "reasons": reasons,
         "links_table": links_table,
+        **({"ai": ai_block} if ai_block else {}),
+        "reputation": reputation,
         "meta": {
             "duration_ms": duration_ms,
             "detectors": [d().name for d in LURE_DETECTORS],
@@ -101,6 +140,8 @@ async def _analyze(message: str, url: str | None, lang: str, eml_meta: dict | No
             "lang": lang,
             "settings": {
                 "llm_enabled": settings.llm_enabled,
+                "ai_used": bool(ai_block),
+                "spamhaus": reputation["status"],
                 "max_message_bytes": settings.max_message_bytes,
             },
         },
@@ -141,6 +182,7 @@ async def check(request: Request, body: dict):
         return friendly_error_response(422, "empty_message", lang)
     if len(message.encode("utf-8")) > settings.max_message_bytes:
         return friendly_error_response(413, "payload_too_large", lang)
+    # AI runs whenever the server has a key; the old "ai" switch is ignored
     result = await _analyze(message, body.get("url"), lang, None)
     return result
 

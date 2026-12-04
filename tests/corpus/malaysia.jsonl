@@ -119,3 +119,12 @@
 {"id": "s-aware-01", "label": "safe", "category": "awareness", "lang": "ms", "channel": "whatsapp", "text": "Bank Negara mengingatkan: jangan sesekali berikan nombor kad, PIN atau TAC kepada sesiapa yang menelefon anda, walaupun mendakwa dari bank."}
 {"id": "s-aware-02", "label": "safe", "category": "awareness", "lang": "en", "channel": "facebook", "text": "Reminder from PDRM: never give your OTP, PIN or card number to anyone over the phone. Banks will never ask for these. Report to 997 if you get such a call."}
 {"id": "s-aware-03", "label": "safe", "category": "awareness", "lang": "ms", "channel": "facebook", "text": "Jangan dedahkan nombor akaun bank anda kepada orang yang anda tak kenal di media sosial. Kongsi post ini untuk kesedaran keluarga anda."}
+{"id": "mult-01", "label": "scam", "category": "money_multiplier", "lang": "ms", "text": "pinjam 100 nanti aku kasi 500"}
+{"id": "mult-02", "label": "scam", "category": "money_multiplier", "lang": "ms", "text": "Bank in RM50 sekarang, esok dapat RM300! Slot ada sikit je."}
+{"id": "mult-03", "label": "scam", "category": "money_multiplier", "lang": "ms", "text": "Bro pinjam RM1k, minggu depan aku pulangkan 3k. Confirm."}
+{"id": "mult-04", "label": "scam", "category": "money_multiplier", "lang": "ms", "text": "Invest 500 dapat 2,500 dalam seminggu. PM saya."}
+{"id": "s-mult-01", "label": "safe", "category": "loan_friend", "lang": "ms", "text": "Weh pinjam 100, nanti aku bayar balik hujung bulan ya"}
+{"id": "s-mult-02", "label": "safe", "category": "loan_friend", "lang": "ms", "text": "Pinjam RM100 nanti aku bayar RM110 ok, terima kasih banyak"}
+{"id": "s-mult-03", "label": "safe", "category": "loan_friend", "lang": "ms", "text": "Top up RM50 dapat RM5 cashback minggu ni. Promosi sampai Ahad."}
+{"id": "s-mult-04", "label": "safe", "category": "loan_friend", "lang": "ms", "text": "Transfer RM200 dulu, nanti mak bagi RM200 balik bila gaji masuk."}
+{"id": "s-mult-05", "label": "safe", "category": "loan_friend", "lang": "ms", "text": "Bayar RM1,500 deposit, dapat kunci rumah dan RM1,500 balik bila pindah keluar."}

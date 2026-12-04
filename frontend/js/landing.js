@@ -1,7 +1,7 @@
 /* landing.js — landing page: shell + entrance motion. No checker logic here;
  * every CTA links to /check.html (optionally ?mode=shot|qr|link). */
-import { initShell } from "./shell.js?v=15";
-import { pageRise } from "./motion.js?v=15";
+import { initShell } from "./shell.js?v=20";
+import { pageRise } from "./motion.js?v=20";
 
 async function boot() {
   await initShell();

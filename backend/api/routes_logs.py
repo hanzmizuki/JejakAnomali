@@ -141,18 +141,20 @@ async def analyze_logs(request: Request, body: dict):
     if len(log_text.encode("utf-8")) > settings.max_log_bytes:
         return friendly_error_response(413, "payload_too_large", lang)
 
+    want_ai = isinstance(body, dict) and body.get("ai") is True
     result = _analyze_logs(log_text, lang)
     fallback = result.pop("narrative_fallback")
-    narrative = await llm_narrative(
-        result.pop("findings_summary"), result.pop("log_digest"), lang,
-        fallback, level="info",
-    )
+    summary, digest = result.pop("findings_summary"), result.pop("log_digest")
+    # AI wording only when the user asked for it (logs may hold private data)
+    narrative = (await llm_narrative(summary, digest, lang, fallback, level="info")
+                 if want_ai else {"text": fallback, "source": "fallback", "model": ""})
     return {**result, "narrative": narrative}
 
 
 @router.post("/api/v1/logs/upload", response_model=LogsResponse)
 async def upload_logs(request: Request, file: UploadFile = File(...),
-                      lang: str = Form("en")):
+                      lang: str = Form("en"), ai: bool = Form(False)):
+    want_ai = ai
     settings = get_settings()
     if not _limiter.allow(_client_ip(request), settings.rate_limit_logs):
         return friendly_error_response(429, "rate_limited", lang)
@@ -171,10 +173,10 @@ async def upload_logs(request: Request, file: UploadFile = File(...),
 
     result = _analyze_logs(text, lang)
     fallback = result.pop("narrative_fallback")
-    narrative = await llm_narrative(
-        result.pop("findings_summary"), result.pop("log_digest"), lang,
-        fallback, level="info",
-    )
+    summary, digest = result.pop("findings_summary"), result.pop("log_digest")
+    # AI wording only when the user asked for it (logs may hold private data)
+    narrative = (await llm_narrative(summary, digest, lang, fallback, level="info")
+                 if want_ai else {"text": fallback, "source": "fallback", "model": ""})
     return {**result, "narrative": narrative}
 
 

@@ -4,14 +4,14 @@
  *   3. Semak link       -> the link alone through the checker, with the real domain shown
  * The checker page (app.js) owns the mode tiles and calls toolPanel(name).
  * Results reuse the main verdict UI via the onText callback. */
-import { el, clear } from "./safe-dom.js?v=15";
-import { lang } from "./i18n.js?v=15";
-import { icon } from "./icons.js?v=15";
-import { analyzeQr } from "./api.js?v=15";
-import { decodeQrFile, isPaymentQr } from "./qr.js?v=15";
-import { readScreenshot } from "./ocr.js?v=15";
-import { isImage } from "./image-util.js?v=15";
-import { defang } from "./defang.js?v=15";
+import { el, clear } from "./safe-dom.js?v=20";
+import { lang } from "./i18n.js?v=20";
+import { icon } from "./icons.js?v=20";
+import { analyzeQr } from "./api.js?v=20";
+import { decodeQrFile, isPaymentQr } from "./qr.js?v=20";
+import { readScreenshot } from "./ocr.js?v=20";
+import { isImage } from "./image-util.js?v=20";
+import { defang } from "./defang.js?v=20";
 
 const STR = {
   ms: {
@@ -172,7 +172,7 @@ function paymentCard(r) {
     [s("pay_type"), p.static ? s("pay_static") : s("pay_dynamic")],
   ];
   const dl = el("dl", { class: "tool-facts" },
-    rows.map(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));
+    rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));   // flat: el() only flattens one level
   const crc = el("p", { class: `tool-badge ${p.crc_valid ? "is-ok" : "is-bad"}` },
     p.crc_valid ? s("pay_crc_ok") : s("pay_crc_bad"));
   const warns = el("ul", { class: "tool-warnings" },
@@ -192,7 +192,13 @@ async function handleQr(file, out) {
     if (!text) { out.append(status(s("no_qr"), "error")); return; }
     if (isPaymentQr(text)) {
       const r = await analyzeQr(text, lang());
-      if (r.payment) { out.append(paymentCard(r)); return; }
+      if (r.payment) {
+        // a payment QR is judged here, not by the message checker: clear any
+        // older verdict so a tampered QR never sits next to a stale "safe"
+        document.dispatchEvent(new CustomEvent("ja:tool-result"));
+        out.append(paymentCard(r));
+        return;
+      }
     }
     const isLink = /^(https?:\/\/|www\.)/i.test(text.trim());
     out.append(status(isLink ? s("qr_link") : s("qr_text"), "info"),

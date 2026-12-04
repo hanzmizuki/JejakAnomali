@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.api import routes_feedback
-from backend.api.routes_feedback import redact
+from backend.privacy import redact
 from backend.config import get_settings
 from backend.main import app
 from backend.security import RateLimiter

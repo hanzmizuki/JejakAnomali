@@ -537,3 +537,26 @@ code { overflow-wrap: anywhere; }
 }
 .fb-error { color: var(--scam); }
 .fb-panel .seg { max-width: 360px; }
+
+/* ---------- AI second opinion ---------- */
+.ai-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ai-text { font-size: calc(16px * var(--step)); line-height: 1.6; }
+.ai-flags { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ai-flags li { display: flex; gap: 8px; align-items: flex-start; color: var(--text-2); }
+.ai-flags li .icon { color: var(--level, var(--accent)); flex: none; margin-top: 3px; }
+.ai-raised { display: flex; gap: 8px; align-items: flex-start; margin: 0; }
+
+/* "Siapa yang semak": rules · Spamhaus · AI */
+.layers { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.layer {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 2px; align-items: center;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2);
+}
+.layer-ico { grid-row: span 2; color: var(--text-2); display: inline-flex; }
+.layer[data-level="safe"] .layer-ico { color: var(--safe, var(--accent)); }
+.layer[data-level="caution"] .layer-ico { color: var(--caution); }
+.layer[data-level="likely"] .layer-ico { color: var(--likely, var(--caution)); }
+.layer[data-level="scam"] .layer-ico { color: var(--scam); }
+.layer-name { font-weight: 600; font-size: calc(15px * var(--step)); }
+.layer-status { font-size: calc(14px * var(--step)); color: var(--text-2); overflow-wrap: anywhere; }
+.layer[data-level="scam"] .layer-status { color: var(--scam); }

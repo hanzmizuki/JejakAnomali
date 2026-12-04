@@ -83,3 +83,15 @@ def test_official_links_not_flagged(url):
 
 def test_real_tng_packet_via_qr_is_safe():
     assert qr(REAL_TNG_PACKET)["check"]["level"] == "safe"
+
+
+# The checker page's "Link" mode posts the bare link to /api/v1/check.
+@pytest.mark.parametrize("link", [
+    "https://tng-h18.rewardh5.web.id/",
+    "https://tng-h18.rewardh5.web.id",
+    "tng-h18.rewardh5.web.id",
+    "http://tng-h18.rewardh5.web.id/claim?id=1",
+])
+def test_fake_tng_link_mode_is_scam(link):
+    res = check(link)
+    assert res["level"] == "scam", (link, res["reasons"])

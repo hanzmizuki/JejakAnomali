@@ -2,13 +2,13 @@
  *   1. pick a mode (Mesej · Screenshot · QR · Pautan)  2. paste / upload
  *   3. plain-language verdict → reasons → what to do (buttons).
  * Network: api.js · DOM: render.js · motion: motion.js · chrome: shell.js */
-import { checkMessage, checkEml, sendFeedback } from "./api.js?v=15";
-import { initShell, applyI18n, t, lang, onChange } from "./shell.js?v=15";
-import * as render from "./render.js?v=15";
-import { el, clear } from "./safe-dom.js?v=15";
-import { pageRise, ringLock, revealReasons, shakeOnce, reduced } from "./motion.js?v=15";
-import { shareWarning } from "./share.js?v=15";
-import { toolPanel, setChecker } from "./tools.js?v=15";
+import { checkMessage, checkEml, sendFeedback, health } from "./api.js?v=20";
+import { initShell, applyI18n, t, lang, onChange } from "./shell.js?v=20";
+import * as render from "./render.js?v=20";
+import { el, clear } from "./safe-dom.js?v=20";
+import { pageRise, ringLock, revealReasons, shakeOnce, reduced } from "./motion.js?v=20";
+import { shareWarning } from "./share.js?v=20";
+import { toolPanel, setChecker } from "./tools.js?v=20";
 
 const MAX_MESSAGE_BYTES = 20000;
 const MODES = ["message", "shot", "qr", "link"];
@@ -22,6 +22,14 @@ const EXAMPLES = {
 
 const state = { mode: "message", result: null, messageText: "", busy: false, panels: {} };
 const $ = (sel) => document.querySelector(sel);
+
+/* ---------------- AI second opinion ----------------
+ * No switch: the server asks the AI on every check when it has a key.
+ * We only need to know whether to say "Checking with AI…" while busy. */
+let aiReady = false;
+function initAi() {
+  health().then((h) => { aiReady = !!h.llm_enabled; }).catch(() => { /* unreachable: plain label */ });
+}
 
 /* ---------------- notices ---------------- */
 let noticeTimer = null;
@@ -150,9 +158,11 @@ function setBusy(busy) {
   const btn = $("#check-btn");
   btn.disabled = busy;
   btn.classList.toggle("is-busy", busy);
-  $("#check-label").textContent = t(busy ? "action.checking" : "action.check");
+  $("#check-label").textContent = t(busy ? (aiReady ? "ai.checking" : "action.checking") : "action.check");
   $("#result-host").setAttribute("aria-busy", String(busy));
 }
+
+document.addEventListener("ja:tool-result", () => resetResult());
 
 function resetResult() {
   state.result = null;
@@ -177,7 +187,7 @@ async function runCheck(message, emlFile = null) {
   scrollToVerdict();
 
   try {
-    const result = emlFile ? await checkEml(emlFile, lang()) : await checkMessage(message, lang(), null);
+    const result = emlFile ? await checkEml(emlFile, lang()) : await checkMessage(message, lang());
     state.result = result;
     renderResult(result);
     saveHistory(result, emlFile ? `(${emlFile.name || ".eml"})` : message);
@@ -198,6 +208,8 @@ function renderResult(result, animate = true) {
   const host = clear($("#result-host"));
   host.append(
     render.reasonsPanel(result),
+    render.layersPanel(result) || el("span", { hidden: true }),
+    render.aiPanel(result) || el("span", { hidden: true }),
     render.whatToDoPanel(result, { onShare, onNew: newCheck }),
     render.originalMessage(result, state.messageText) || el("span", { hidden: true }),
     render.techDetails(result),
@@ -269,6 +281,7 @@ async function boot() {
   wireModes();
   wireInput();
   await initShell();
+  initAi();
   onChange(relabel);
   setMode(new URLSearchParams(location.search).get("mode") || "message");
   showVerdict("idle");

@@ -1,10 +1,10 @@
 /* render.js — DOM rendering ONLY (never calls fetch).
  * All untrusted content flows through safe-dom's el()/textContent. */
-import { el, clear, highlightedMessage } from "./safe-dom.js?v=15";
-import { icon } from "./icons.js?v=15";
-import { t, lang } from "./i18n.js?v=15";
-import { defang, shorten } from "./defang.js?v=15";
-import { SEMAK_MULE_URL, NSRC_TEL } from "./shell.js?v=15";
+import { el, clear, highlightedMessage } from "./safe-dom.js?v=20";
+import { icon } from "./icons.js?v=20";
+import { t, lang } from "./i18n.js?v=20";
+import { defang, shorten } from "./defang.js?v=20";
+import { SEMAK_MULE_URL, NSRC_TEL } from "./shell.js?v=20";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 function svgEl(tag, attrs = {}, children = []) {
@@ -109,7 +109,7 @@ export function reasonsPanel(result) {
         el("li", { class: "reason", "data-level": level === "safe" ? "caution" : level },
           el("span", { class: "r-icon", "aria-hidden": "true" }, icon(reasonIconName(r), 20)),
           el("span", { class: "reason-text" }, r.text))))
-    : el("p", { class: "muted" }, t("result.noReasons"));
+    : el("p", { class: "muted" }, t(result.ai && result.ai.raised ? "ai.seeBelow" : "result.noReasons"));
   return el("section", { class: "card stack", "aria-labelledby": "why-h" },
     el("div", { class: "card-head" }, el("h2", { id: "why-h" }, icon("list", 22), t("result.why"))),
     body);
@@ -230,6 +230,80 @@ export function feedbackPanel(result, onSend) {
     el("summary", {}, icon("flag", 20), t("feedback.title")),
     el("div", { class: "td-body stack" },
       el("p", { class: "muted small" }, t("feedback.lead")), form, status));
+}
+
+/* ---------- the three checks behind the verdict ----------
+ * Rules (always) · Spamhaus DBL (when there is a link) · AI (when the server
+ * has a key). One row each, so people see who decided and why. */
+const REP_CATS = ["phish", "malware", "botnet", "spam", "redirector"];
+export function layersPanel(result) {
+  const rep = result.reputation;
+  const ai = result.ai;
+  const aiConfigured = !!(result.meta && result.meta.settings && result.meta.settings.llm_enabled);
+  const rows = [];
+  const row = (iconName, name, status, level) =>
+    el("li", { class: "layer", "data-level": level || "neutral" },
+      el("span", { class: "layer-ico", "aria-hidden": "true" }, icon(iconName, 20)),
+      el("span", { class: "layer-name" }, name),
+      el("span", { class: "layer-status" }, status));
+
+  // the rules' own score: when the AI lifted the verdict, the rules alone said safe
+  const lifted = !!(ai && ai.raised);
+  rows.push(row("shield-check", t("layers.rules"),
+    lifted ? t("layers.rulesNone").replace("{n}", String(ai.rules_score ?? 0))
+      : t("layers.rulesScore").replace("{n}", String(result.overall_score ?? 0)),
+    lifted ? "safe" : result.level));
+
+  if (rep && rep.status !== "off") {
+    let status, level = "neutral";
+    if (rep.status === "none") status = t("layers.repNone");
+    else if (rep.status === "unavailable") status = t("layers.repDown");
+    else if ((rep.listed || []).length) {
+      const hit = rep.listed[0];
+      const cat = REP_CATS.includes(hit.category) ? hit.category : "spam";
+      status = t("layers.repListed").replace("{host}", defang(hit.host)).replace("{cat}", t(`layers.cat.${cat}`));
+      level = hit.severity === "bad" ? "scam" : "caution";
+    } else {
+      status = t("layers.repClean").replace("{n}", String((rep.checked || []).length));
+      level = "safe";
+    }
+    rows.push(row("link", t("layers.spamhaus"), status, level));
+  }
+
+  if (ai) {
+    const pct = Math.round((ai.confidence || 0) * 100);
+    const lv = ai.verdict === "scam" ? "scam" : ai.verdict === "suspicious" ? "caution" : "safe";
+    rows.push(ai.shown
+      ? row("sparkle", t("layers.ai"), `${t(`ai.verdict.${ai.verdict}`)} · ${pct}%`, lv)
+      : row("sparkle", t("layers.ai"), t("layers.aiChecked")));
+  } else if (aiConfigured) {
+    rows.push(row("sparkle", t("layers.ai"), t("layers.aiDown")));
+  }
+
+  return el("section", { class: "card stack", "aria-labelledby": "layers-h" },
+    el("div", { class: "card-head" }, el("h2", { id: "layers-h" }, icon("activity", 22), t("layers.title"))),
+    el("ul", { class: "layers" }, rows),
+    el("p", { class: "small muted" }, t("layers.note")));
+}
+
+/* ---------- AI second opinion (runs on every check when the server has a key) ----------
+ * The server never sends a reassuring AI "safe" next to a rules warning
+ * (ai.shown === false), so a scammer who fools the AI can't calm the user. */
+export function aiPanel(result) {
+  const ai = result.ai;
+  if (!ai || !ai.shown) return null;
+  const level = ai.verdict === "scam" ? "scam" : ai.verdict === "suspicious" ? "caution" : "safe";
+  const pct = Math.round((ai.confidence || 0) * 100);
+  return el("section", { class: "card stack ai-card", "data-level": level, "aria-labelledby": "ai-h" },
+    el("div", { class: "card-head ai-head" },
+      el("h2", { id: "ai-h" }, icon("sparkle", 22), t("ai.title")),
+      el("span", { class: "badge", "data-level": level }, t(`ai.verdict.${ai.verdict}`), ` · ${pct}%`)),
+    ai.raised ? el("p", { class: "notice ai-raised" }, icon("alert", 18), el("span", {}, t("ai.raised"))) : null,
+    el("p", { class: "ai-text" }, ai.explanation),
+    (ai.red_flags || []).length
+      ? el("ul", { class: "ai-flags" }, ai.red_flags.map((f) => el("li", {}, icon("flag", 16), el("span", {}, f))))
+      : null,
+    el("p", { class: "small muted" }, t("ai.note")));
 }
 
 export function errorPanel(message, retryFn) {

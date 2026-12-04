@@ -166,10 +166,39 @@ def print_report(s: dict, results: list[CaseResult], verbose: bool) -> None:
     print(line)
 
 
+def run_with_ai(cases: list[dict], workers: int = 4) -> list[CaseResult]:
+    """Rules + the optional AI second opinion (needs LLM_API_KEY in .env).
+    Uses API credits: one call per message."""
+    import asyncio
+
+    from backend.explain.ai_check import ai_review, apply_ai
+
+    sem = asyncio.Semaphore(workers)
+
+    async def one(case: dict) -> CaseResult:
+        r = run_case(case)
+        async with sem:
+            opinion = await ai_review(case["text"], case.get("lang", "ms"))
+        scoring = {"level": r.level, "overall_score": r.score, "label_ms": "", "label_en": "", "icon": ""}
+        block = apply_ai(scoring, opinion)
+        if block is None:
+            r.rules.append("ai:failed")
+        else:
+            r.rules.append(f"ai:{block['verdict']}@{block['confidence']}" + (" RAISED" if block["raised"] else ""))
+        r.level, r.score = scoring["level"], scoring["overall_score"]
+        return r
+
+    async def all_cases() -> list[CaseResult]:
+        return list(await asyncio.gather(*(one(c) for c in cases)))
+
+    return asyncio.run(all_cases())
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("datasets", nargs="*", type=Path, help="JSONL files (default: tests/corpus/malaysia.jsonl)")
     ap.add_argument("-v", "--verbose", action="store_true", help="list every case")
+    ap.add_argument("--ai", action="store_true", help="also ask the AI second opinion (uses API credits)")
     ap.add_argument("--json", type=Path, help="write the summary as JSON to this file")
     ap.add_argument("--min-recall", type=float, default=0.0, help="exit 1 if recall is below this (0-1)")
     ap.add_argument("--min-precision", type=float, default=0.0, help="exit 1 if precision is below this (0-1)")
@@ -177,7 +206,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    results = [run_case(c) for c in load_cases(args.datasets or [DEFAULT_DATASET])]
+    cases = load_cases(args.datasets or [DEFAULT_DATASET])
+    if args.ai:
+        from backend.config import get_settings
+        if not get_settings().llm_enabled:
+            raise SystemExit("--ai needs LLM_API_KEY in .env")
+        print(f" asking the AI about {len(cases)} messages…")
+        results = run_with_ai(cases)
+    else:
+        results = [run_case(c) for c in cases]
     summary = summarize(results)
     print_report(summary, results, args.verbose)
     if args.json:

@@ -42,6 +42,8 @@ class CheckResponse(BaseModel):
     narrative: NarrativeOut
     reasons: list[dict]  # top-3 plain reasons for Simple mode
     links_table: list[dict]  # defanged links found in the message
+    ai: dict | None = None   # AI second opinion (runs when the server has a key)
+    reputation: dict | None = None  # Spamhaus DBL result for link hostnames
     meta: dict
 
 

@@ -198,6 +198,44 @@ _PERSONAL_ACC_RE = re.compile(r"akaun peribadi|personal account|akaun (?:bank )?
 _DEADLINE_RE = re.compile(r"\b(?:dalam(?: masa)?|within)\s+(\d{1,2})\s*(?:jam|hours?|minit|minutes?)\b", I)
 
 
+# "pinjam 100 nanti aku kasi 500", "bank in RM50 dapat RM300": give a little,
+# get back many times more. Real loans / refunds pay back about the same amount.
+_AMOUNT = (r"(?:rm\s?)?(\d[\d,]*(?:\.\d+)?)\s?(k|ribu)?(?![.,]?\d)"
+           r"(?!\s*(?:%|hari|jam|minit|kali|orang|biji|tiket|kotak|helai|bulan|minggu|tahun|gambar|markah|mata|points?|keping|unit|item"
+           r"|days?|hours?|times|pcs|x\b))")
+_MULTIPLIER_RE = re.compile(
+    r"\b(?:pinjam(?:kan)?|bagi|beri|hantar|transfer|bank\s?in|masuk(?:kan)?|labur(?:kan)?|invest|deposit|"
+    r"top\s?up|lend|send|pay|bayar|modal)\b[^.\n\d]{0,15}?" + _AMOUNT +
+    r"[^.\n]{0,50}?\b(?:kasi|bagi|beri|dapat|pulang(?:kan)?|bayar(?:\s+balik)?|return|get|receive|terima|"
+    r"untung|jadi|become)\b[^.\n\d]{0,15}?" + _AMOUNT, I)
+
+MULTIPLIER_MIN_RATIO = 2.0
+
+
+def _amount(num: str, unit: str | None) -> float:
+    try:
+        value = float(num.replace(",", ""))
+    except ValueError:
+        return 0.0
+    return value * 1000 if unit else value
+
+
+# plain numbers count as money only with a money word: "bayar 10 dapat 100 point" is not a scam
+_MONEY_CONTEXT_RE = re.compile(
+    r"\brm\s?\d|\b(?:pinjam\w*|bank\s?in|transfer|labur\w*|invest|deposit|modal|lend|top\s?up|duit|wang|money|"
+    r"ringgit|untung|profit|balik|pulang\w*)\b", I)
+
+
+def _money_multiplier(text: str) -> tuple[re.Match, float] | None:
+    for m in _MULTIPLIER_RE.finditer(text):
+        if not _MONEY_CONTEXT_RE.search(m.group(0)):
+            continue
+        give, get = _amount(m.group(1), m.group(2)), _amount(m.group(3), m.group(4))
+        if give >= 1 and get >= 20 and get / give >= MULTIPLIER_MIN_RATIO:
+            return m, get / give
+    return None
+
+
 def _first(rx: re.Pattern, text: str):
     return rx.search(text)
 
@@ -308,6 +346,14 @@ class MalaysiaPackDetector:
                 "my.investment_scam", 18, hits[0], text,
                 f"Investment promise ({len(hits)} signals)",
                 LIKELY if len(hits) >= 2 else CAUTION))
+
+        # --- "give X, get back many times X" ----------------------------
+        mult = _money_multiplier(text)
+        if mult and not any(f.rule == "my.investment_scam" for f in findings):
+            m, ratio = mult
+            findings.append(self._f(
+                "my.money_multiplier", 18, m, text,
+                f"Promises {ratio:g}x the money back — money-doubling lure", CAUTION))
 
         # --- aid / EPF / e-wallet / reward bait --------------------------
         aid = _AID_RE.search(text)

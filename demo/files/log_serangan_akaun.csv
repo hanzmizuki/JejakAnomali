@@ -1,0 +1,14 @@
+timestamp,user,action,source_ip,resource,status
+2026-12-01 09:00:00,alice,login,10.0.0.5,webmail,success
+2026-12-01 09:05:00,alice,email_read,10.0.0.5,INBOX,success
+2026-12-01 09:10:00,bob,login,10.0.0.6,webmail,success
+2026-12-01 09:20:00,alice,api_request,10.0.0.5,/x,success
+2026-12-01 09:25:00,bob,api_request,10.0.0.6,/x,success
+2026-12-01 02:14:00,jdoe,login,203.0.113.9,webmail,failed
+2026-12-01 02:15:00,jdoe,login,203.0.113.9,webmail,failed
+2026-12-01 02:16:00,jdoe,login,203.0.113.9,webmail,failed
+2026-12-01 02:17:00,jdoe,login,203.0.113.9,webmail,failed
+2026-12-01 02:18:00,jdoe,login,203.0.113.9,webmail,failed
+2026-12-01 02:19:00,jdoe,login,203.0.113.9,webmail,failed
+2026-12-01 02:20:00,jdoe,login,203.0.113.9,webmail,success
+2026-12-01 02:22:00,jdoe,sudo,203.0.113.9,/bin/sh,success
