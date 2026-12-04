@@ -17,19 +17,25 @@ body {
   body { font-size: calc(17px + 2px * clamp(0, var(--step) - 1, 2)); } /* 17/19/21 phone, ~18 base */
 }
 
-h1, h2, h3 { line-height: 1.25; margin: 0 0 var(--sp-3); font-weight: 700; }
-h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); }
-h2 { font-size: clamp(1.15rem, 3vw, 1.45rem); }
-h3 { font-size: 1.05rem; }
+/* type hierarchy — clear steps, more space above a heading than below */
+h1, h2, h3 { line-height: 1.22; font-weight: 700; letter-spacing: var(--ts-heading); }
+h1 { font-size: var(--fs-display); letter-spacing: var(--ts-display); }
+h2 { font-size: var(--fs-h2); margin: var(--sp-6) 0 var(--sp-2); }
+h3 { font-size: var(--fs-h3); margin: var(--sp-4) 0 var(--sp-2); }
+h1 + p, h2 + p, h3 + p { margin-top: 0; }
 p  { margin: 0 0 var(--sp-3); }
 
-a { color: var(--brand); }
+a { color: var(--brand); text-underline-offset: 3px; }
+a:hover { text-decoration: underline; }
+
+/* one visible, consistent focus treatment across every control */
 a:focus-visible, button:focus-visible, input:focus-visible,
-textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+textarea:focus-visible, select:focus-visible, summary:focus-visible,
+[tabindex]:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
-  border-radius: var(--radius-sm);
 }
+a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
 
 ::selection { background: var(--brand-soft); }
 

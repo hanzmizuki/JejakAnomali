@@ -1,11 +1,11 @@
 /* app.js — Simple mode controller: paste → check → verdict flow.
  * Uses api.js for network, render.js for DOM, motion.js for animation. */
-import { checkMessage, checkEml } from "./api.js";
+import { checkMessage, checkEml } from "./api.js?v=4";
 import { init as i18nInit, t, lang, setLang, onChange } from "./i18n.js";
-import * as render from "./render.js";
-import { el, clear } from "./safe-dom.js";
-import { pageRise, ringScanning, ringLock, revealReasons, shakeOnce } from "./motion.js";
-import { shareWarning } from "./share.js";
+import * as render from "./render.js?v=4";
+import { el, clear } from "./safe-dom.js?v=4";
+import { pageRise, ringScanning, ringLock, revealReasons, shakeOnce } from "./motion.js?v=4";
+import { shareWarning } from "./share.js?v=4";
 
 const MAX_MESSAGE_BYTES = 20000;
 

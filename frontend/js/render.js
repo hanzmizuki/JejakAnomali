@@ -1,9 +1,9 @@
 /* render.js — DOM rendering ONLY (never calls fetch).
  * All untrusted content flows through safe-dom's el()/textContent. */
-import { el, clear, highlightedMessage } from "./safe-dom.js";
-import { icon } from "./icons.js";
+import { el, clear, highlightedMessage } from "./safe-dom.js?v=4";
+import { icon } from "./icons.js?v=4";
 import { t, lang } from "./i18n.js";
-import { defang, shorten } from "./defang.js";
+import { defang, shorten } from "./defang.js?v=4";
 
 const LEVELS = ["safe", "caution", "likely", "scam"];
 
@@ -95,7 +95,7 @@ export function techDetails(result) {
         el("span", {}, cat.label),
         el("strong", {}, `${cat.score}`)),
       el("div", { class: "cb-track" },
-        el("div", { class: "cb-fill-el", style: `width:${cat.score}%` })));
+        el("div", { class: "cb-fill-el", style: `transform:scaleX(${(cat.score / 100).toFixed(3)})` })));
     body.append(bar);
     if (cat.findings.length) {
       body.append(el("ul", { class: "stack plain-list-sm" },

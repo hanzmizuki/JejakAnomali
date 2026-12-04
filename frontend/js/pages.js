@@ -1,8 +1,8 @@
 /* pages.js — small shared controller for history / learn / settings pages. */
 import { init as i18nInit, t, lang, setLang, onChange } from "./i18n.js";
-import { el, clear } from "./safe-dom.js";
-import { icon } from "./icons.js";
-import { pageRise } from "./motion.js";
+import { el, clear } from "./safe-dom.js?v=4";
+import { icon } from "./icons.js?v=4";
+import { pageRise } from "./motion.js?v=4";
 
 function initChrome() {
   const saved = localStorage.getItem("ja.theme");

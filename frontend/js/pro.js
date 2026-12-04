@@ -1,9 +1,9 @@
 /* pro.js — Pro mode controller: paste/upload → parse report → stat tiles →
  * anomaly cards → incident timeline → exports. */
-import { analyzeLogs, uploadLogs, sampleLog } from "./api.js";
-import { el, clear } from "./safe-dom.js";
-import { icon } from "./icons.js";
-import { pageRise, drawTimeline } from "./motion.js";
+import { analyzeLogs, uploadLogs, sampleLog } from "./api.js?v=4";
+import { el, clear } from "./safe-dom.js?v=4";
+import { icon } from "./icons.js?v=4";
+import { pageRise, drawTimeline } from "./motion.js?v=4";
 import { init as i18nInit, t } from "./i18n.js";
 
 const state = { result: null, busy: false };
