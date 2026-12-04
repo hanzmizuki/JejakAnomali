@@ -54,3 +54,39 @@ brands:
   - whatsapp.com
   - netflix.com
   - spglobal.com
+
+# Short brand names scammers put INSIDE a fake domain ("tng-h18.rewardh5.web.id").
+# alias -> the brand's real domains. A domain whose label (split on . and -)
+# equals the alias (or, for aliases of 4+ letters, starts with it) but is not
+# one of these real domains is flagged as impersonation.
+aliases:
+  tng: [tngdigital.com.my, touchngo.com.my]
+  touchngo: [tngdigital.com.my, touchngo.com.my]
+  tngdigital: [tngdigital.com.my]
+  tngewallet: [tngdigital.com.my, touchngo.com.my]
+  maybank: [maybank2u.com.my, maybank.com, maybank.com.my]
+  maybank2u: [maybank2u.com.my]
+  m2u: [maybank2u.com.my]
+  cimb: [cimbclicks.com.my, cimb.com, cimb.com.my]
+  rhb: [rhb.com.my, rhbgroup.com]
+  bsn: [bsn.com.my]
+  ambank: [ambank.com.my, ambankgroup.com]
+  publicbank: [publicbank.com.my, pbebank.com]
+  bankislam: [bankislam.com, bankislam.com.my]
+  bankrakyat: [bankrakyat.com.my]
+  lhdn: [hasil.gov.my, lhdn.gov.my]
+  myhasil: [hasil.gov.my]
+  pdrm: [rmp.gov.my, pdrm.gov.my]
+  jpj: [jpj.gov.my]
+  kwsp: [kwsp.gov.my]
+  epf: [kwsp.gov.my]
+  poslaju: [pos.com.my, poslaju.com.my]
+  shopee: [shopee.com.my, shopee.com]
+  lazada: [lazada.com.my, lazada.com]
+  duitnow: [duitnow.my, paynet.my]
+
+# Touch 'n Go Money Packet / angpow links. Real ones are on these domains only
+# (e.g. https://cdn.tngdigital.com.my/s/oauth2/index.html#/moneypacket?...).
+money_packet:
+  official: [tngdigital.com.my, touchngo.com.my]
+  words: [moneypacket, money-packet, money_packet, angpow, ang-pow, duitraya, duit-raya, redpacket, red-packet, sampul]

@@ -8,6 +8,8 @@ _RULE_TEXT_EN = {
     "spoofing.brand_embedded": "This link pretends to be {brand} but the real domain is different.",
     "spoofing.punycode": "This address uses lookalike characters to imitate a real one.",
     "spoofing.freemail_impersonation": "A free email account is pretending to be {brand}.",
+    "spoofing.fake_money_packet": "Fake Money Packet/angpow — real ones are only on the e-wallet's official site (tngdigital.com.my).",
+    "links.free_hosting": "A free website anyone can create — banks and e-wallets never use these.",
     "links.ip_literal": "The link uses a raw IP number instead of a real website name.",
     "links.shortener": "The link is shortened — it hides where it really goes.",
     "links.tld_suspicious": "The domain ending (.{tld}) is often used in scams.",

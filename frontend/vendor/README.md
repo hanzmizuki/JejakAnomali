@@ -33,3 +33,27 @@ Fonts: latin subsets from `@fontsource`, SIL OFL 1.1 (licence files alongside).
 Icons in `frontend/js/icons.js`: Lucide v0.4xx path data, MIT license
 © Lucide contributors — https://lucide.dev. Icons are inlined as SVG
 elements (no network fetch) with `currentColor` strokes.
+
+## jsQR (`jsqr/`) — QR decoding
+
+- Package: `jsqr@1.4.0` from registry.npmjs.org, file `dist/jsQR.js`
+- License: Apache-2.0 (`jsqr/LICENSE`)
+- Loaded on demand by `js/qr.js`; runs in the browser, images are never uploaded.
+
+## Tesseract.js (`tesseract/`) — screenshot OCR
+
+- Packages from registry.npmjs.org: `tesseract.js@5.1.1` (`dist/tesseract.min.js`, `dist/worker.min.js`),
+  `tesseract.js-core@5.1.1` (LSTM-only cores: `tesseract-core-lstm.wasm.js`, `tesseract-core-simd-lstm.wasm.js`),
+  `@tesseract.js-data/eng@1.0.0` and `@tesseract.js-data/msa@1.0.0` (`4.0.0_best_int` traineddata).
+- License: Apache-2.0 (`tesseract/LICENSE.md`); language data Apache-2.0 (tesseract-ocr/tessdata).
+- Loaded on demand by `js/ocr.js`. Needs CSP `script-src 'wasm-unsafe-eval'`, `worker-src 'self'`, `connect-src data:`.
+
+| File | SHA-256 |
+|---|---|
+| jsqr/jsQR.js | bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859 |
+| tesseract/tesseract.min.js | a8e29918d098b2b06e1012bdaeffb4aec0445c5d5654709023e0bd1f442a80e8 |
+| tesseract/worker.min.js | aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc |
+| tesseract/core/tesseract-core-lstm.wasm.js | 8f04aa0cc81e7bde33f80e92fa01a7a665f0b4884d098acf5de9c7104a11dfaa |
+| tesseract/core/tesseract-core-simd-lstm.wasm.js | ce20eda9533cbed1e6c2b4276fbae1e0adc61b6754b5513084be601787b457cf |
+| tesseract/lang/eng.traineddata.gz | 45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91 |
+| tesseract/lang/msa.traineddata.gz | 35ae490b99462d04cf4e2a7985d98f0ba5e10ca62adb13aeda070c6f1783f097 |

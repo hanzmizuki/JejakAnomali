@@ -3,68 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070A09">
   <title>Tetapan — JejakAnomali</title>
-  <link rel="stylesheet" href="/css/tokens.css?v=4">
-  <link rel="stylesheet" href="/css/fonts.css?v=4">
-  <link rel="stylesheet" href="/css/base.css?v=4">
-  <link rel="stylesheet" href="/css/components.css?v=4">
-  <link rel="stylesheet" href="/css/layout.css?v=4">
-  <script type="module" src="/js/pages.js?v=4"></script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/prefs-early.js?v=12"></script>
+  <link rel="stylesheet" href="/css/fonts.css?v=12">
+  <link rel="stylesheet" href="/css/tokens.css?v=12">
+  <link rel="stylesheet" href="/css/base.css?v=12">
+  <link rel="stylesheet" href="/css/layout.css?v=12">
+  <link rel="stylesheet" href="/css/components.css?v=12">
+  <link rel="stylesheet" href="/css/pages.css?v=12">
+  <script type="module" src="/js/pages.js?v=12"></script>
 </head>
-<body>
-  <div class="app-shell">
-    <header class="app-header">
-      <a class="brand-mark" href="/"><span class="brand-dot" aria-hidden="true"></span>JejakAnomali</a>
-      <div class="header-actions">
-        <button class="icon-btn textsize-btn" id="textsize-btn" aria-label="Text size">A+</button>
-        <button class="icon-btn" id="theme-btn" aria-label="Theme">◐</button>
-        <button class="icon-btn" id="lang-btn" aria-label="Language">EN</button>
-      </div>
+<body data-page="settings" data-title="page.settings">
+<div class="shell">
+  <main id="main" class="main" tabindex="-1">
+    <header class="page-head">
+      <span class="eyebrow"><span data-icon="settings" data-size="16"></span><span data-i18n="settings.eyebrow">Ikut cara anda</span></span>
+      <h1 data-i18n="settings.title">Tetapan</h1>
+      <p data-i18n="settings.lead">Besarkan tulisan, tukar bahasa atau warna. Tetapan disimpan dalam peranti ini.</p>
     </header>
-    <div class="app-body">
-      <nav class="app-side" aria-label="Utama">
-        <a href="/"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> <span>Semak</span></a>
-        <a href="/history.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg> <span>Sejarah</span></a>
-        <a href="/learn.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg> <span>Belajar</span></a>
-        <a href="/settings.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg> <span>Tetapan</span></a>
-      </nav>
-      <main class="app-main">
-        <h1><svg class="icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg> Tetapan</h1>
-        <section class="card stack">
-          <label class="stack setting-field">
-            <strong>Bahasa / Language</strong>
-            <select id="setting-lang">
-              <option value="ms">Bahasa Melayu</option>
-              <option value="en">English</option>
-            </select>
+
+    <div class="stack-lg">
+      <section class="card card-lg" aria-labelledby="display-h">
+        <h2 id="display-h" class="sr-only" data-i18n="settings.display">Paparan</h2>
+        <div class="setting-list">
+          <div class="setting">
+            <div class="setting-text"><strong id="lbl-lang" data-i18n="settings.language">Bahasa</strong><span data-i18n="settings.languageHint">Bahasa untuk semua halaman dan keputusan.</span></div>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-lang" id="seg-lang">
+              <button type="button" role="radio" data-value="ms" lang="ms">Bahasa Melayu</button>
+              <button type="button" role="radio" data-value="en" lang="en">English</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="setting-text"><strong id="lbl-size" data-i18n="settings.textsize">Saiz tulisan</strong><span class="size-preview" data-i18n="settings.sizePreview">Contoh: Jangan kongsi TAC dengan sesiapa.</span></div>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-size" id="seg-size">
+              <button type="button" role="radio" data-value="1" aria-label="A — biasa">A</button>
+              <button type="button" role="radio" data-value="2" aria-label="A+ — besar">A+</button>
+              <button type="button" role="radio" data-value="3" aria-label="A++ — sangat besar">A++</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="setting-text"><strong id="lbl-theme" data-i18n="settings.theme">Warna skrin</strong><span data-i18n="settings.themeHint">Gelap lebih selesa waktu malam.</span></div>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-theme" id="seg-theme">
+              <button type="button" role="radio" data-value="dark"><span data-icon="moon" data-size="18"></span> <span data-i18n="settings.dark">Gelap</span></button>
+              <button type="button" role="radio" data-value="light"><span data-icon="sun" data-size="18"></span> <span data-i18n="settings.light">Cerah</span></button>
+            </div>
+          </div>
+          <label class="setting setting-inline" for="setting-anim">
+            <span class="setting-text"><strong data-i18n="settings.anim">Kurangkan animasi</strong><span data-i18n="settings.animHint">Hentikan gerakan di skrin.</span></span>
+            <input type="checkbox" role="switch" class="switch" id="setting-anim">
           </label>
-          <label class="stack setting-field">
-            <strong>Saiz tulisan / Text size</strong>
-            <select id="setting-size">
-              <option value="1">A (biasa / normal)</option>
-              <option value="2">A+ (besar)</option>
-              <option value="3">A++ (sangat besar)</option>
-            </select>
-          </label>
-          <label class="setting-check">
-            <input type="checkbox" id="setting-theme">
-            <span>Tema cerah / Light theme</span>
-          </label>
-          <label class="setting-check">
-            <input type="checkbox" id="setting-anim">
-            <span>Kurangkan animasi / Reduce animation</span>
-          </label>
-          <p class="disclaimer" data-i18n="footer.privacyLong">Semua analisis dibuat oleh peraturan tetap…</p>
-          <p><a href="/pro.html">Mod Pro (IT / SOC)</a></p>
-        </section>
-      </main>
+        </div>
+      </section>
+
+      <section class="card card-lg stack" aria-labelledby="privacy-h">
+        <h2 id="privacy-h" class="card-head"><span data-icon="lock" data-size="22"></span><span data-i18n="settings.privacy">Privasi</span></h2>
+        <ul class="checklist">
+          <li><span class="c-box" data-icon="check" data-size="16"></span><span data-i18n="settings.p1">Mesej yang anda semak tidak disimpan di server.</span></li>
+          <li><span class="c-box" data-icon="check" data-size="16"></span><span data-i18n="settings.p2">Pautan tidak pernah dibuka atau dilawati.</span></li>
+          <li><span class="c-box" data-icon="check" data-size="16"></span><span data-i18n="settings.p3">Screenshot dan kod QR dibaca dalam peranti anda sahaja.</span></li>
+          <li><span class="c-box" data-icon="check" data-size="16"></span><span data-i18n="settings.p4">Sejarah disimpan dalam pelayar ini sahaja.</span></li>
+        </ul>
+        <div><button type="button" class="btn btn-danger" id="wipe-data"><span data-icon="trash"></span><span data-i18n="settings.wipe">Padam semua data dalam pelayar ini</span></button></div>
+        <div id="wipe-status" aria-live="polite"></div>
+      </section>
+
+      <a class="card tool-card" href="/pro.html">
+        <span class="ico-box" data-icon="activity"></span>
+        <h3 data-i18n="nav.pro">Mod Pro (IT)</h3>
+        <p data-i18n="settings.proD">Untuk pasukan IT: analisis log log masuk, API dan firewall dengan garis masa insiden.</p>
+        <span class="go"><span data-i18n="settings.proGo">Buka Mod Pro</span><span data-icon="arrow-right" data-size="16"></span></span>
+      </a>
     </div>
-    <nav class="tab-bar" aria-label="Utama">
-      <a href="/"><span class="tb-icon"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>Semak</a>
-      <a href="/history.html"><span class="tb-icon"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>Sejarah</a>
-      <a href="/learn.html"><span class="tb-icon"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span>Belajar</a>
-      <a href="/settings.html" aria-current="page"><span class="tb-icon"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>Tetapan</a>
-    </nav>
-  </div>
+  </main>
+</div>
 </body>
 </html>

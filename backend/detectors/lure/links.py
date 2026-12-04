@@ -36,6 +36,7 @@ class LinkDetector:
         tld_data = loader.tlds()
         bad_tlds = {t.lower() for t in tld_data["suspicious_tlds"]}
         shorteners = {s.lower() for s in tld_data["shorteners"]}
+        free_hosts = [h.lower() for h in tld_data.get("free_hosting") or []]
 
         # collect (offset, url, link_text or None)
         found: list[tuple[int, str, str | None]] = []
@@ -111,6 +112,21 @@ class LinkDetector:
                         snippet=trim_snippet(url),
                         offset=max(offset, 0),
                         detail=f"Unusual domain ending .{tld} often used in scams",
+                    )
+                )
+
+            # 3b. free website / sub-domain hosting (anyone can create one)
+            hosting = next((h for h in free_hosts if host == h or host.endswith("." + h)), None)
+            if hosting and host != hosting:
+                findings.append(
+                    Finding(
+                        rule="links.free_hosting",
+                        category=self.category,
+                        weight=12,
+                        snippet=trim_snippet(url),
+                        offset=max(offset, 0),
+                        detail=f"Free website on {hosting} — anyone can make one",
+                        data={"hosting": hosting},
                     )
                 )
 

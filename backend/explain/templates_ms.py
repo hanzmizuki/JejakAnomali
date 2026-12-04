@@ -9,6 +9,8 @@ _RULE_TEXT_MS = {
     "spoofing.brand_embedded": "Pautan ini menyamar sebagai {brand} tetapi domain sebenar berbeza.",
     "spoofing.punycode": "Alamat ini menggunakan aksara yang seakan-akan tulisan asal (barangkari).",
     "spoofing.freemail_impersonation": "E-mel percuma digunakan tetapi menyamar sebagai {brand}.",
+    "spoofing.fake_money_packet": "Money Packet/angpow palsu — pautan sebenar hanya di laman rasmi e-wallet (tngdigital.com.my).",
+    "links.free_hosting": "Laman web percuma yang sesiapa boleh buat — bank & e-wallet tak guna ini.",
     "links.ip_literal": "Pautan menggunakan nombor IP terus, bukan nama laman web betul.",
     "links.shortener": "Pautan dipendekkan — destinasi sebenar disembunyikan.",
     "links.tld_suspicious": "Hujung domain (.{tld}) kerap digunakan dalam penipuan.",

@@ -1,10 +1,10 @@
 /* pro.js — Pro mode controller: paste/upload → parse report → stat tiles →
  * anomaly cards → incident timeline → exports. */
-import { analyzeLogs, uploadLogs, sampleLog } from "./api.js?v=4";
-import { el, clear } from "./safe-dom.js?v=4";
-import { icon } from "./icons.js?v=4";
-import { pageRise, drawTimeline } from "./motion.js?v=4";
-import { init as i18nInit, t } from "./i18n.js";
+import { analyzeLogs, uploadLogs, sampleLog } from "./api.js?v=12";
+import { el, clear } from "./safe-dom.js?v=12";
+import { icon } from "./icons.js?v=12";
+import { pageRise, drawTimeline } from "./motion.js?v=12";
+import { initShell, t, lang } from "./shell.js?v=12";
 
 const state = { result: null, busy: false };
 const $ = (sel) => document.querySelector(sel);
@@ -15,7 +15,7 @@ const SEV_LEVEL = (sev) => (sev >= 8 ? "scam" : sev >= 6 ? "likely" : sev >= 4 ?
 
 function parseReportCard(report) {
   return el("section", { class: "card stack" },
-    el("h2", {}, icon("file-text", 22), " ", t("pro.parseReport")),
+    el("h2", { class: "card-head" }, icon("file-text", 22), t("pro.parseReport")),
     el("div", { class: "stat-strip" },
       tile("format", report.format.toUpperCase()),
       tile("lines", report.total_lines),
@@ -33,7 +33,7 @@ function tile(label, value) {
 
 function statsCard(stats) {
   return el("section", { class: "card stack" },
-    el("h2", {}, icon("chart", 22), " ", t("pro.stats")),
+    el("h2", { class: "card-head" }, icon("chart", 22), t("pro.stats")),
     el("div", { class: "stat-strip" },
       tile("events", stats.events_total),
       tile("users", stats.unique_users),
@@ -47,15 +47,15 @@ function statsCard(stats) {
 
 function anomalyCards(anomalies) {
   if (!anomalies.length) {
-    return el("section", { class: "notice ok" }, el("p", {}, "\u2713 ", t("pro.noAnomalies")));
+    return el("section", { class: "notice ok" }, icon("check-circle", 20), el("p", {}, t("pro.noAnomalies")));
   }
   return el("section", { class: "card stack" },
-    el("h2", {}, "\u{1F6A8} ", t("pro.anomalies"), ` (${anomalies.length})`),
+    el("h2", { class: "card-head" }, icon("alert", 22), t("pro.anomalies"), ` (${anomalies.length})`),
     anomalies.map((a) =>
       el("div", { class: "reason", "data-level": SEV_LEVEL(a.severity) },
-        el("span", { class: "r-icon" },
-          a.severity >= 8 ? "\u{1F534}" : a.severity >= 6 ? "\u{1F7E0}" : a.severity >= 4 ? "\u{1F7E1}" : "\u{1F7E2}"),
-        el("div", {},
+        el("span", { class: "r-icon", "aria-hidden": "true" },
+          icon(a.severity >= 8 ? "alert-octagon" : a.severity >= 4 ? "alert" : "info", 20)),
+        el("div", { class: "reason-text stack-sm" },
           el("strong", {}, `${a.type} \u00B7 sev ${a.severity}`),
           el("p", { class: "mb0" }, a.summary),
           a.evidence.length
@@ -93,7 +93,7 @@ function timelineCard(incidents) {
               el("td", {}, el("code", {}, e.resource || "—")))))))) : null)));
 
   const card = el("section", { class: "card stack", "aria-label": t("pro.timeline") },
-    el("h2", {}, icon("clock", 22), " ", t("pro.timeline"), ` (${incidents.length})`),
+    el("h2", { class: "card-head" }, icon("clock", 22), t("pro.timeline"), ` (${incidents.length})`),
     el("div", { class: "timeline" },
       el("span", { class: "timeline-line" }),
       items));
@@ -111,7 +111,7 @@ function narrativeCard(result) {
   const src = result.narrative && result.narrative.source === "llm"
     ? t("shared.source.llm") : t("shared.source.fallback");
   return el("section", { class: "card stack" },
-    el("h2", {}, icon("brain", 22), " Summary"),
+    el("h2", { class: "card-head" }, icon("brain", 22), t("pro.summary")),
     el("p", {}, result.narrative ? result.narrative.text : "",
       el("span", { class: "src-badge" }, src)));
 }
@@ -173,54 +173,50 @@ async function run(logText, file = null) {
   const btn = $("#analyze-btn");
   state.busy = true;
   btn.disabled = true;
-  btn.textContent = "Analyzing…";
+  btn.classList.add("is-busy");
+  $("#analyze-label").textContent = t("pro.analyzing");
   const notice = clear($("#pro-notice"));
 
   try {
-    const result = file ? await uploadLogs(file, "en") : await analyzeLogs(logText, "en");
+    const result = file ? await uploadLogs(file, lang()) : await analyzeLogs(logText, lang());
     renderResult(result);
   } catch (err) {
-    notice.append(el("div", { class: "notice", role: "alert" },
-      el("p", {}, err.status === 413 ? "Log too large (5 MB limit)." : "Analysis failed — please try again.")));
+    notice.append(el("div", { class: "notice error", role: "alert" }, icon("alert", 20),
+      el("p", {}, err.status === 413 ? t("pro.tooLarge") : t("pro.failed"))));
   } finally {
     state.busy = false;
     btn.disabled = false;
-    btn.textContent = "Analyze";
+    btn.classList.remove("is-busy");
+    $("#analyze-label").textContent = t("pro.analyze");
   }
 }
 
 async function boot() {
-  const saved = localStorage.getItem("ja.theme");
-  if (saved) document.documentElement.dataset.theme = saved;
-  else if (matchMedia("(prefers-color-scheme: light)").matches)
-    document.documentElement.dataset.theme = "light";
-  document.documentElement.style.setProperty("--step", localStorage.getItem("ja.textsize") || "1");
-  if (localStorage.getItem("ja.anim") === "off") document.body.dataset.anim = "off";
-
-  $("#theme-btn").addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("ja.theme", next);
+  await initShell();
+  $("#analyze-btn").addEventListener("click", () => {
+    const text = $("#log-input").value;
+    if (!text.trim()) {
+      clear($("#pro-notice")).append(el("div", { class: "notice", role: "alert" }, icon("info", 20), el("p", {}, t("pro.empty"))));
+      $("#log-input").focus();
+      return;
+    }
+    run(text);
   });
-  $("#textsize-btn").addEventListener("click", () => {
-    const cur = parseInt(localStorage.getItem("ja.textsize") || "1", 10);
-    const next = cur >= 3 ? 1 : cur + 1;
-    localStorage.setItem("ja.textsize", String(next));
-    document.documentElement.style.setProperty("--step", String(next));
-  });
-
-  $("#analyze-btn").addEventListener("click", () => run($("#log-input").value));
   $("#sample-btn").addEventListener("click", async () => {
-    const { log_text } = await sampleLog();
-    $("#log-input").value = log_text;
+    try {
+      const { log_text } = await sampleLog();
+      $("#log-input").value = log_text;
+    } catch {
+      clear($("#pro-notice")).append(el("div", { class: "notice error", role: "alert" }, icon("alert", 20), el("p", {}, t("pro.failed"))));
+    }
   });
-  $("#log-file").addEventListener("change", async (e) => {
+  $("#log-file").addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
+    e.target.value = "";
     if (file) run(null, file);
   });
-
-  await i18nInit();
-  pageRise("main .card");
+  pageRise("#main .card");
 }
 
-document.addEventListener("DOMContentLoaded", boot);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();

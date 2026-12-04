@@ -1,74 +1,105 @@
-/* JejakAnomali design tokens — dark "premium security" made friendly */
+/* tokens.css — design tokens. Source of truth: design-system/MASTER.md.
+ * Dark "cyber dashboard" is the default; [data-theme="light"] mirrors every token. */
 :root {
   /* surfaces */
-  --bg:            #0A0A0C;
-  --surface-1:     #121216;
-  --surface-2:     #1A1A20;
-  --border:        #26262E;
-  --border-strong: #34343E;
+  --bg:          #070A09;
+  --bg-glow:     radial-gradient(1200px 600px at 85% -10%, rgba(44, 245, 138, 0.07), transparent 60%),
+                 radial-gradient(900px 500px at -10% 110%, rgba(44, 245, 138, 0.05), transparent 60%);
+  --surface-1:   #0D1210;
+  --surface-2:   #131A17;
+  --surface-3:   #1A231F;
+  --glass:       rgba(16, 22, 19, 0.72);
+  --border:        rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
 
   /* text */
-  --text:          #F4F4F6;
-  --text-muted:    #A1A1AA;
+  --text:   #F1F5F2;
+  --text-2: #A7B3AD;
+  --text-3: #7D8A83;
 
   /* brand */
-  --brand:         #7C5CFF;
-  --brand-soft:    rgba(124, 92, 255, 0.15);
-  --signal:        #3DFF8A;
+  --accent:      #2CF58A;
+  --accent-2:    #1BD474;
+  --on-accent:   #03140A;
+  --accent-soft: rgba(44, 245, 138, 0.10);
+  --accent-line: rgba(44, 245, 138, 0.30);
+  --glow:        0 0 0 1px rgba(44, 245, 138, 0.30), 0 10px 40px -10px rgba(44, 245, 138, 0.40);
 
-  /* verdict (traffic light) */
-  --safe:    #22C55E;
-  --caution: #FACC15;
-  --likely:  #FB923C;
-  --scam:    #F43F5E;
-
-  /* shape */
-  --radius-sm: 10px;
-  --radius:    16px;
-  --radius-lg: 24px;
-  --pill:      999px;
+  /* verdict levels */
+  --safe:    #2CF58A;
+  --caution: #FFC542;
+  --likely:  #FF8B3D;
+  --scam:    #FF4D61;
+  --info:    #5AB8FF;
 
   /* type */
-  --font-ui:   "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  --font-ui:   "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --step: 1;                                  /* A / A+ / A++ from settings */
+  --fs-base:    calc(17px * var(--step));
+  --fs-small:   0.86rem;
+  --fs-h3:      1.08rem;
+  --fs-h2:      1.3rem;
+  --fs-h1:      1.75rem;
+  --fs-display: clamp(2rem, 6vw, 3.4rem);
+  --lh: 1.55;
 
-  /* type scale — distinct steps, tightened display tracking */
-  --fs-display: clamp(1.55rem, 3.4vw, 2.05rem);
-  --fs-h2:      1.28rem;
-  --fs-h3:      1.06rem;
-  --ts-display: -0.03em;
-  --ts-heading: -0.02em;
+  /* space (4-pt) */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px; --sp-5: 20px;
+  --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-14: 56px; --sp-18: 72px;
 
-  /* elevation — single soft drop per level, no border+shadow double */
-  --shadow-1: 0 1px 2px rgba(0,0,0,0.35);
-  --shadow-2: 0 8px 24px -8px rgba(0,0,0,0.55);
+  /* shape */
+  --r-sm: 12px;
+  --r:    18px;
+  --r-lg: 26px;
+  --pill: 999px;
 
-  /* spacing scale: 4 8 12 16 24 32 48 64 */
-  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
-  --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px;
+  /* elevation */
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -18px rgba(0, 0, 0, 0.7);
 
-  /* text size steps (A / A+ / A++) */
-  --step: 1;
+  /* motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 150ms;
+  --t: 240ms;
+
+  /* layout */
+  --rail-w: 248px;
+  --topbar-h: 64px;
+  --tabbar-h: 68px;
+  --content-max: 1200px;
+  --tap: 48px;
 
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --bg:            #F6F6F8;
-  --surface-1:     #FFFFFF;
-  --surface-2:     #EFEFF3;
-  --border:        #E2E2E8;
-  --border-strong: #C9C9D2;
-  --text:          #17171C;
-  --text-muted:    #55555F;
-  --brand-soft:    rgba(124, 92, 255, 0.12);
-  --shadow-1: 0 1px 2px rgba(23, 23, 28, 0.08);
-  --shadow-2: 0 8px 24px -8px rgba(23, 23, 28, 0.16);
+  --bg:          #F3F6F4;
+  --bg-glow:     radial-gradient(1200px 600px at 85% -10%, rgba(6, 137, 74, 0.08), transparent 60%);
+  --surface-1:   #FFFFFF;
+  --surface-2:   #EEF3F0;
+  --surface-3:   #E3EAE6;
+  --glass:       rgba(255, 255, 255, 0.82);
+  --border:        rgba(10, 30, 20, 0.10);
+  --border-strong: rgba(10, 30, 20, 0.20);
+  --text:   #0A1510;
+  --text-2: #3F4D46;
+  --text-3: #5E6B64;
+  --accent:      #06894A;
+  --accent-2:    #057A41;
+  --on-accent:   #FFFFFF;
+  --accent-soft: rgba(6, 137, 74, 0.09);
+  --accent-line: rgba(6, 137, 74, 0.30);
+  --glow:        0 0 0 1px rgba(6, 137, 74, 0.25), 0 10px 30px -12px rgba(6, 137, 74, 0.35);
+  --safe:    #06894A;
+  --caution: #9A6400;
+  --likely:  #B4480A;
+  --scam:    #C21D33;
+  --info:    #0F6CBD;
+  --shadow-1: 0 1px 2px rgba(10, 30, 20, 0.06);
+  --shadow-2: 0 14px 34px -16px rgba(10, 30, 20, 0.22);
   color-scheme: light;
 }
 
-/* level → colour mapping used everywhere */
-[data-level="safe"]    { --level: var(--safe); }
-[data-level="caution"] { --level: var(--caution); }
-[data-level="likely"]  { --level: var(--likely); }
-[data-level="scam"]    { --level: var(--scam); }
+/* level → colour mapping lives at the END of components.css so it wins over
+ * component defaults (same specificity, later rule). */

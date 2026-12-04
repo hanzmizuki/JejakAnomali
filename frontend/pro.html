@@ -1,58 +1,48 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="ms" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="JejakAnomali Pro — log anomaly detection with incident timeline.">
+  <meta name="description" content="JejakAnomali Pro — pengesanan anomali log dengan garis masa insiden.">
   <meta name="color-scheme" content="dark light">
-  <title>JejakAnomali Pro — Log Analyzer</title>
-  <link rel="stylesheet" href="/css/tokens.css?v=4">
-  <link rel="stylesheet" href="/css/fonts.css?v=4">
-  <link rel="stylesheet" href="/css/base.css?v=4">
-  <link rel="stylesheet" href="/css/components.css?v=4">
-  <link rel="stylesheet" href="/css/layout.css?v=4">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%237C5CFF' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%233DFF8A'/%3E%3C/svg%3E">
-  <script type="module" src="/js/pro.js?v=4"></script>
+  <meta name="theme-color" content="#070A09">
+  <title>Mod Pro — JejakAnomali</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/prefs-early.js?v=12"></script>
+  <link rel="stylesheet" href="/css/fonts.css?v=12">
+  <link rel="stylesheet" href="/css/tokens.css?v=12">
+  <link rel="stylesheet" href="/css/base.css?v=12">
+  <link rel="stylesheet" href="/css/layout.css?v=12">
+  <link rel="stylesheet" href="/css/components.css?v=12">
+  <link rel="stylesheet" href="/css/pages.css?v=12">
+  <script type="module" src="/js/pro.js?v=12"></script>
 </head>
-<body>
-  <div class="app-shell">
-    <header class="app-header">
-      <a class="brand-mark" href="/"><span class="brand-dot" aria-hidden="true"></span>JejakAnomali</a>
-      <span class="disclaimer">Pro mode</span>
-      <div class="header-actions">
-        <button class="icon-btn textsize-btn" id="textsize-btn" title="Text size" aria-label="Text size">A+</button>
-        <button class="icon-btn" id="theme-btn" title="Theme" aria-label="Theme">◐</button>
-      </div>
+<body data-page="pro" data-title="page.pro">
+<div class="shell">
+  <main id="main" class="main" tabindex="-1">
+    <header class="page-head">
+      <span class="eyebrow"><span data-icon="activity" data-size="16"></span><span data-i18n="pro.eyebrow">Untuk pasukan IT / SOC</span></span>
+      <h1 data-i18n="pro.title">Analisis log &amp; garis masa insiden</h1>
+      <p data-i18n="pro.lead">Tampal log auth, API atau firewall, atau muat naik CSV. Garis dasar dikira daripada log itu sendiri — tiada apa disimpan.</p>
     </header>
 
-    <main class="app-main">
-      <h1><svg class="icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg> Log Analyzer &amp; Incident Timeline</h1>
-      <p class="disclaimer">Paste auth/API/firewall logs or upload a CSV. Baselines are computed from the submitted log itself — nothing is stored.</p>
+    <div class="pro-grid">
+      <section class="card stack pro-input" aria-labelledby="pro-in-h">
+        <h2 id="pro-in-h" class="card-head"><span data-icon="file-text" data-size="22"></span><span data-i18n="pro.inputTitle">Log input</span></h2>
+        <label class="sr-only" for="log-input" data-i18n="pro.inputTitle">Log input</label>
+        <textarea id="log-input" class="textarea log-input" spellcheck="false" data-i18n-ph="pro.inputPlaceholder"
+          placeholder="Tampal log di sini (auth / API / firewall)…"></textarea>
+        <div class="input-toolbar">
+          <button type="button" class="btn btn-primary" id="analyze-btn"><span data-icon="activity"></span><span id="analyze-label" data-i18n="pro.analyze">Analisis</span></button>
+          <button type="button" class="btn btn-secondary" id="sample-btn"><span data-icon="sparkle"></span><span data-i18n="pro.sample">Muat contoh log</span></button>
+          <label class="btn btn-ghost file-btn"><span data-icon="upload"></span><span data-i18n="pro.upload">Muat naik CSV / log</span><input type="file" id="log-file" accept=".csv,.log,.txt"></label>
+        </div>
+        <div id="pro-notice" class="stack-sm" aria-live="polite"></div>
+      </section>
 
-      <div class="pro-grid">
-        <section class="card stack pro-input">
-          <textarea id="log-input" class="log-input"
-            placeholder="Paste logs here (auth / API / firewall)…" aria-label="Log input"></textarea>
-          <div class="row">
-            <button class="btn btn-primary" id="analyze-btn">Analyze</button>
-            <button class="btn btn-secondary" id="sample-btn">Load sample log</button>
-            <label class="file-btn">
-              <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-              Upload CSV / log
-              <input type="file" id="log-file" accept=".csv,.log,.txt">
-            </label>
-          </div>
-          <div id="pro-notice" class="stack" aria-live="polite"></div>
-        </section>
-
-        <div class="stack" id="pro-result"></div>
-      </div>
-    </main>
-
-    <footer class="app-footer">
-      <span>JejakAnomali Pro — rules-first anomaly detection</span>
-      <span><a href="/">← Simple mode</a></span>
-    </footer>
-  </div>
+      <div id="pro-result" aria-live="polite"></div>
+    </div>
+  </main>
+</div>
 </body>
 </html>

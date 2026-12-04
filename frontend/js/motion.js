@@ -1,11 +1,11 @@
 /* motion.js — ALL animation lives here. Other modules call these functions.
  * Every function honours prefers-reduced-motion AND the in-app toggle by
  * jumping straight to the end state. Only transform/opacity/strokeDashoffset. */
-import { animate, createTimeline, stagger, svg, utils } from "../vendor/anime.esm.min.js?v=4";
+import { animate, createTimeline, stagger, svg, utils } from "../vendor/anime.esm.min.js?v=12";
 
-const reduced = () =>
+export const reduced = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches ||
-  document.body.dataset.anim === "off";
+  document.documentElement.dataset.anim === "off";
 
 const done = (node) => { node.style.opacity = "1"; node.style.transform = "none"; };
 
@@ -22,52 +22,34 @@ export function pageRise(selector = ".card, .stat-tile") {
   });
 }
 
-/* Scanner ring: while analysing, particles orbit; stop on result. */
+/* Scanner ring: the particle orbit is a CSS animation (.is-scanning speeds
+ * it up), so it costs nothing and stops automatically with reduced motion. */
 export function ringScanning(ringEl) {
   if (!ringEl) return null;
-  const dots = ringEl.querySelectorAll(".ring-dot");
-  if (reduced() || !dots.length) return null;
-  return animate(dots, {
-    rotate: [0, 360],
-    duration: 1800,
-    ease: "linear",
-    loop: true,
-    delay: stagger(12),
-  });
+  ringEl.classList.add("is-scanning");
+  return { pause: () => ringEl.classList.remove("is-scanning") };
 }
 
-export function ringLock(ringEl, score, level) {
+/* Lock the ring on a score: arc fills to score/100 (CSS transition on
+ * stroke-dashoffset) and the number counts up. */
+export function ringLock(ringEl, score) {
   if (!ringEl) return;
+  ringEl.classList.remove("is-scanning");
   const arc = ringEl.querySelector(".ring-arc");
   const number = ringEl.querySelector(".ring-score");
-  const word = ringEl.querySelector(".ring-word");
-  const color = getComputedStyle(ringEl).getPropertyValue(`--${level}`) || "var(--brand)";
-  ringEl.style.setProperty("--level", color);
-
-  if (reduced() || !arc || !number) {
-    if (arc) arc.style.strokeDashoffset = 0;
-    if (number) number.textContent = String(score);
-    if (word) word.dataset.level = level;
-    return;
-  }
-
-  const drawable = svg.createDrawable(arc);
-  animate(drawable, {
-    draw: ["0 0", "0 1"],
-    duration: 850,
-    ease: "outExpo",
-  });
-  animate(number, {
-    textContent: [0, score],
-    duration: 850,
-    round: 1,
-    ease: "outQuad",
-    modifier: (v) => String(Math.round(v)),
-  });
-  animate(ringEl.querySelector(".ring-fill-color"), {
-    opacity: [0, 1],
-    duration: 600,
-  });
+  const circ = Number(arc?.dataset.circ || 0);
+  const target = Math.max(0, Math.min(100, Number(score) || 0));
+  if (arc) requestAnimationFrame(() => { arc.style.strokeDashoffset = String(circ * (1 - target / 100)); });
+  if (!number) return;
+  if (reduced()) { number.textContent = String(target); return; }
+  const start = performance.now();
+  const dur = 850;
+  const tick = (now) => {
+    const k = Math.min(1, (now - start) / dur);
+    number.textContent = String(Math.round(target * (1 - Math.pow(1 - k, 3))));
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 
 export function revealReasons(reasonEls) {

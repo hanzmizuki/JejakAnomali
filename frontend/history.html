@@ -3,44 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070A09">
   <title>Sejarah — JejakAnomali</title>
-  <link rel="stylesheet" href="/css/tokens.css?v=4">
-  <link rel="stylesheet" href="/css/fonts.css?v=4">
-  <link rel="stylesheet" href="/css/base.css?v=4">
-  <link rel="stylesheet" href="/css/components.css?v=4">
-  <link rel="stylesheet" href="/css/layout.css?v=4">
-  <script type="module" src="/js/pages.js?v=4"></script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/prefs-early.js?v=12"></script>
+  <link rel="stylesheet" href="/css/fonts.css?v=12">
+  <link rel="stylesheet" href="/css/tokens.css?v=12">
+  <link rel="stylesheet" href="/css/base.css?v=12">
+  <link rel="stylesheet" href="/css/layout.css?v=12">
+  <link rel="stylesheet" href="/css/components.css?v=12">
+  <link rel="stylesheet" href="/css/pages.css?v=12">
+  <script type="module" src="/js/pages.js?v=12"></script>
 </head>
-<body>
-  <div class="app-shell">
-    <header class="app-header">
-      <a class="brand-mark" href="/"><span class="brand-dot" aria-hidden="true"></span>JejakAnomali</a>
-      <div class="header-actions">
-        <button class="icon-btn textsize-btn" id="textsize-btn" aria-label="Text size">A+</button>
-        <button class="icon-btn" id="theme-btn" aria-label="Theme">◐</button>
-        <button class="icon-btn" id="lang-btn" aria-label="Language">EN</button>
-      </div>
+<body data-page="history" data-title="page.history">
+<div class="shell">
+  <main id="main" class="main" tabindex="-1">
+    <header class="page-head">
+      <span class="eyebrow"><span data-icon="history" data-size="16"></span><span data-i18n="history.eyebrow">Semakan anda</span></span>
+      <h1 data-i18n="history.title">Sejarah semakan</h1>
+      <p data-i18n="history.note">Disimpan dalam pelayar ini sahaja — tidak dihantar ke mana-mana. 20 semakan terakhir.</p>
     </header>
-    <div class="app-body">
-      <nav class="app-side" aria-label="Utama">
-        <a href="/"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> <span>Semak</span></a>
-        <a href="/history.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg> <span>Sejarah</span></a>
-        <a href="/learn.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg> <span>Belajar</span></a>
-        <a href="/settings.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg> <span>Tetapan</span></a>
-      </nav>
-      <main class="app-main">
-        <h1><svg class="icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg> Sejarah semakan</h1>
-        <p class="disclaimer" data-i18n="history.note">Sejarah hanya disimpan dalam pelayar anda. Satu klik untuk kosongkan.</p>
-        <button class="btn btn-secondary mb16" id="clear-history"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg> <span data-i18n="action.clearHistory">Kosongkan sejarah</span></button>
-        <div id="history-list" class="stack"></div>
-      </main>
+
+    <div class="stack-lg">
+      <section class="stat-grid" id="history-stats" aria-label="Ringkasan"></section>
+      <section class="stack" aria-labelledby="list-h">
+        <div class="history-tools">
+          <h2 id="list-h" data-i18n="history.listTitle">Semakan terkini</h2>
+          <button type="button" class="btn btn-ghost" id="clear-history"><span data-icon="trash"></span><span data-i18n="action.clearHistory">Kosongkan sejarah</span></button>
+        </div>
+        <div id="history-list" aria-live="polite"></div>
+      </section>
     </div>
-    <nav class="tab-bar" aria-label="Utama">
-      <a href="/"><span class="tb-icon"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>Semak</a>
-      <a href="/history.html" aria-current="page"><span class="tb-icon"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>Sejarah</a>
-      <a href="/learn.html"><span class="tb-icon"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span>Belajar</a>
-      <a href="/settings.html"><span class="tb-icon"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>Tetapan</a>
-    </nav>
-  </div>
+  </main>
+</div>
 </body>
 </html>

@@ -1,123 +1,151 @@
-/* pages.js — small shared controller for history / learn / settings pages. */
-import { init as i18nInit, t, lang, setLang, onChange } from "./i18n.js";
-import { el, clear } from "./safe-dom.js?v=4";
-import { icon } from "./icons.js?v=4";
-import { pageRise } from "./motion.js?v=4";
+/* pages.js — controller for the history, learn and settings pages. */
+import { initShell, getPrefs, setTheme, setTextSize, setAnim, setLang, t, lang, onChange } from "./shell.js?v=12";
+import { el, clear } from "./safe-dom.js?v=12";
+import { icon } from "./icons.js?v=12";
+import { pageRise } from "./motion.js?v=12";
+import { SCAMS, RULES } from "./learn-data.js?v=12";
 
-function initChrome() {
-  const saved = localStorage.getItem("ja.theme");
-  if (saved) document.documentElement.dataset.theme = saved;
-  else if (matchMedia("(prefers-color-scheme: light)").matches)
-    document.documentElement.dataset.theme = "light";
-  document.documentElement.style.setProperty("--step", localStorage.getItem("ja.textsize") || "1");
+const $ = (sel) => document.querySelector(sel);
+const levelIcon = (level) => ({ safe: "check-circle", caution: "alert", likely: "alert", scam: "alert-octagon" }[level] || "info");
+const KIND_ICON = { message: "message", shot: "image", qr: "qr", link: "link" };
+
+/* ---------------- history ---------------- */
+function readHistory() {
+  try { return JSON.parse(localStorage.getItem("ja.history") || "[]"); } catch { return []; }
 }
 
-function setupSettingsPage() {
-  const applyAll = () => {
-    document.querySelectorAll("[data-i18n]").forEach((node) => {
-      node.textContent = t(node.dataset.i18n);
+function stat(label, value, iconName, level) {
+  return el("div", { class: "stat", "data-level": level || null },
+    el("span", { class: "stat-label" }, icon(iconName, 16), label),
+    el("span", { class: "stat-value" }, String(value)));
+}
+
+function renderHistory() {
+  const list = $("#history-list");
+  const stats = $("#history-stats");
+  if (!list) return;
+  const items = readHistory();
+  clear(list); clear(stats);
+
+  const count = (lv) => items.filter((h) => lv.includes(h.level)).length;
+  stats.append(
+    stat(t("history.total"), items.length, "list"),
+    stat(t("history.scams"), count(["likely", "scam"]), "alert-octagon", "scam"),
+    stat(t("history.careful"), count(["caution"]), "alert", "caution"),
+    stat(t("history.safe"), count(["safe"]), "check-circle", "safe"));
+
+  $("#clear-history").hidden = !items.length;
+  if (!items.length) {
+    list.append(el("div", { class: "empty" },
+      el("span", { class: "ico-box" }, icon("history", 28)),
+      el("p", {}, t("history.empty")),
+      el("a", { class: "btn btn-primary", href: "/check.html" }, icon("search", 20), t("landing.cta"))));
+    return;
+  }
+  const fmt = new Intl.DateTimeFormat(lang() === "ms" ? "ms-MY" : "en-MY", { dateStyle: "medium", timeStyle: "short" });
+  list.append(el("ul", { class: "list" }, items.map((h) => {
+    const label = (lang() === "ms" ? h.label_ms : h.label_en) || h.label || "";
+    return el("li", { class: "list-row", "data-level": h.level },
+      el("span", { class: "ico-box", "aria-hidden": "true" }, icon(KIND_ICON[h.kind] || "message", 22)),
+      el("div", { class: "list-row-body" },
+        el("div", { class: "list-row-top" },
+          el("span", { class: "badge", "data-level": h.level }, icon(levelIcon(h.level), 14), label),
+          el("span", { class: "mono small muted" }, `${h.score}/100`)),
+        el("p", { class: "list-row-preview" }, h.preview || "—"),
+        el("p", { class: "list-row-meta" }, (() => { try { return fmt.format(new Date(h.at)); } catch { return ""; } })())));
+  })));
+}
+
+function setupHistory() {
+  if (!$("#history-list")) return;
+  renderHistory();
+  $("#clear-history").addEventListener("click", () => {
+    if (!confirm(t("history.confirmClear"))) return;
+    try { localStorage.removeItem("ja.history"); } catch { /* ignore */ }
+    renderHistory();
+  });
+  onChange(renderHistory);
+}
+
+/* ---------------- learn ---------------- */
+function renderLearn() {
+  const rules = $("#rules-list");
+  const scams = $("#scam-list");
+  if (!rules) return;
+  const L = lang() === "en" ? "en" : "ms";
+  clear(rules).append(...RULES.map((r) => el("li", {},
+    el("div", {}, el("strong", {}, r[L][0]), el("p", {}, r[L][1])))));
+  clear(scams).append(...SCAMS.map((s) => el("article", { class: "card scam-card" },
+    el("div", { class: "card-head" },
+      el("span", { class: "ico-box", "data-level": "likely", "aria-hidden": "true" }, icon(s.icon, 22)),
+      el("h3", {}, s[L].t)),
+    el("p", { class: "muted" }, s[L].how),
+    el("p", { class: "say" }, s[L].say),
+    el("p", { class: "do" }, icon("check-circle", 18), el("span", {}, s[L].do)))));
+}
+
+/* ---------------- settings ---------------- */
+function syncSettings() {
+  const p = getPrefs();
+  const mark = (id, value) => document.querySelectorAll(`#${id} [role=radio]`).forEach((b) => {
+    const on = b.dataset.value === String(value);
+    b.setAttribute("aria-checked", String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  mark("seg-lang", p.lang);
+  mark("seg-size", p.size);
+  mark("seg-theme", p.theme);
+  const anim = $("#setting-anim");
+  if (anim) anim.checked = p.anim === "off";
+}
+
+function wireSeg(id, apply) {
+  const group = $(`#${id}`);
+  if (!group) return;
+  const radios = [...group.querySelectorAll("[role=radio]")];
+  radios.forEach((b, i) => {
+    b.addEventListener("click", () => { apply(b.dataset.value); syncSettings(); });
+    b.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = radios[(i + step + radios.length) % radios.length];
+      apply(next.dataset.value);
+      syncSettings();
+      group.querySelector(`[data-value="${next.dataset.value}"]`)?.focus();
     });
-    const langBtn = document.querySelector("#lang-btn");
-    if (langBtn) langBtn.textContent = lang() === "ms" ? "EN" : "BM";
-  };
-
-  const themeBtn = document.querySelector("#theme-btn");
-  if (themeBtn) themeBtn.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("ja.theme", next);
-    const themeToggle = document.querySelector("#setting-anim-theme");
-    if (themeToggle) themeToggle.checked = next === "light";
   });
+}
 
-  const sizeBtn = document.querySelector("#textsize-btn");
-  if (sizeBtn) sizeBtn.addEventListener("click", () => {
-    const cur = parseInt(localStorage.getItem("ja.textsize") || "1", 10);
-    const next = cur >= 3 ? 1 : cur + 1;
-    localStorage.setItem("ja.textsize", String(next));
-    document.documentElement.style.setProperty("--step", String(next));
-    const sizeSel = document.querySelector("#setting-size");
-    if (sizeSel) sizeSel.value = String(next);
+function setupSettings() {
+  if (!$("#seg-lang")) return;
+  wireSeg("seg-lang", (v) => setLang(v));
+  wireSeg("seg-size", (v) => setTextSize(Number(v)));
+  wireSeg("seg-theme", (v) => setTheme(v));
+  $("#setting-anim").addEventListener("change", (e) => setAnim(!e.target.checked));
+  $("#wipe-data").addEventListener("click", () => {
+    if (!confirm(t("settings.wipeConfirm"))) return;
+    try {
+      Object.keys(localStorage).filter((k) => k.startsWith("ja.")).forEach((k) => localStorage.removeItem(k));
+    } catch { /* ignore */ }
+    setTheme("dark"); setTextSize(1); setAnim(true); setLang("ms");
+    syncSettings();
+    const status = clear($("#wipe-status"));
+    status.append(el("div", { class: "notice ok", role: "status" }, icon("check-circle", 20), el("p", {}, t("settings.wiped"))));
   });
-
-  const langBtn = document.querySelector("#lang-btn");
-  if (langBtn) langBtn.addEventListener("click", () => {
-    setLang(lang() === "ms" ? "en" : "ms");
-  });
-
-  onChange(applyAll);
-  return applyAll;
+  syncSettings();
+  document.addEventListener("ja:prefs", syncSettings);
+  onChange(syncSettings);
 }
 
 async function boot() {
-  initChrome();
-  await i18nInit();
-
-  // ---- history page ----
-  const historyHost = document.querySelector("#history-list");
-  if (historyHost) {
-    clear(historyHost);
-    let history = [];
-    try { history = JSON.parse(localStorage.getItem("ja.history") || "[]"); } catch {}
-    if (!history.length) {
-      historyHost.append(el("p", { class: "disclaimer" }, t("history.empty")));
-    } else {
-      historyHost.append(...history.map((h) =>
-        el("div", { class: "card stack history-card", "data-level": h.level },
-          el("div", { class: "history-row" },
-            el("span", { class: "verdict-badge", "data-level": h.level },
-              el("span", { class: "v-icon" }, icon(levelIcon(h.level), 18)),
-              el("span", {}, `${h.score} · ${h.label}`)),
-            el("span", { class: "disclaimer" }, new Date(h.at).toLocaleString())),
-          el("p", { class: "disclaimer mb0" }, h.preview || "(.eml)"))));
-    }
-    const clearBtn = document.querySelector("#clear-history");
-    if (clearBtn) clearBtn.addEventListener("click", () => {
-      localStorage.removeItem("ja.history");
-      clear(historyHost);
-      historyHost.append(el("p", { class: "disclaimer" }, t("history.empty")));
-    });
-  }
-
-  // ---- settings page wiring ----
-  const sizeSel = document.querySelector("#setting-size");
-  if (sizeSel) {
-    sizeSel.value = localStorage.getItem("ja.textsize") || "1";
-    sizeSel.addEventListener("change", () => {
-      localStorage.setItem("ja.textsize", sizeSel.value);
-      document.documentElement.style.setProperty("--step", sizeSel.value);
-    });
-  }
-  const langSel = document.querySelector("#setting-lang");
-  if (langSel) {
-    langSel.value = lang();
-    langSel.addEventListener("change", () => setLang(langSel.value));
-  }
-  const themeToggle = document.querySelector("#setting-theme");
-  if (themeToggle) {
-    themeToggle.checked = document.documentElement.dataset.theme === "light";
-    themeToggle.addEventListener("change", () => {
-      const next = themeToggle.checked ? "light" : "dark";
-      document.documentElement.dataset.theme = next;
-      localStorage.setItem("ja.theme", next);
-    });
-  }
-  const animToggle = document.querySelector("#setting-anim");
-  if (animToggle) {
-    animToggle.checked = document.body.dataset.anim === "off";
-    animToggle.addEventListener("change", () => {
-      document.body.dataset.anim = animToggle.checked ? "off" : "on";
-      localStorage.setItem("ja.anim", animToggle.checked ? "off" : "on");
-    });
-  }
-
-  const applyAll = setupSettingsPage();
-  applyAll();
-  pageRise("main .card");
+  await initShell();
+  setupHistory();
+  renderLearn();
+  onChange(renderLearn);
+  setupSettings();
+  pageRise("#main .card, #main .stat, .rules li, .list-row");
 }
 
-document.addEventListener("DOMContentLoaded", boot);
-
-function levelIcon(level) {
-  return { safe: "check-circle", caution: "alert", likely: "alert", scam: "alert-octagon" }[level] || "alert";
-}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();

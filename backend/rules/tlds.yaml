@@ -38,3 +38,27 @@ shorteners:
   - s.id
   - ow.ly
   - lnkd.in
+
+# Free website / sub-domain hosting. Anyone can make "bank-login.web.app" in
+# minutes, so real banks and e-wallets never send links on these.
+free_hosting:
+  - web.id
+  - my.id
+  - biz.id
+  - pages.dev
+  - workers.dev
+  - web.app
+  - firebaseapp.com
+  - vercel.app
+  - netlify.app
+  - github.io
+  - glitch.me
+  - onrender.com
+  - 000webhostapp.com
+  - weebly.com
+  - wixsite.com
+  - blogspot.com
+  - sites.google.com
+  - ngrok.io
+  - ngrok-free.app
+  - trycloudflare.com

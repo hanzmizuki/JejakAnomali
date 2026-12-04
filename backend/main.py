@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from backend.api import routes_check, routes_logs, routes_meta
+from backend.api import routes_check, routes_logs, routes_meta, routes_qr
 from backend.config import get_settings
 from backend.security import (
     FRIENDLY_ERROR,
@@ -50,6 +50,7 @@ def create_app() -> FastAPI:
     app.include_router(routes_meta.router)
     app.include_router(routes_check.router)
     app.include_router(routes_logs.router)
+    app.include_router(routes_qr.router)
 
     # static frontend at /
     if FRONTEND_DIR.exists():

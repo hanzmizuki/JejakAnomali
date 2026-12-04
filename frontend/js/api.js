@@ -29,6 +29,16 @@ export async function checkEml(file, lang) {
   return jsonOrThrow(resp);
 }
 
+/** Analyse a QR payload that was already decoded in the browser. */
+export async function analyzeQr(payload, lang) {
+  const resp = await fetch("/api/v1/qr", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ payload, lang }),
+  });
+  return jsonOrThrow(resp);
+}
+
 export async function analyzeLogs(logText, lang = "en") {
   const resp = await fetch("/api/v1/logs", {
     method: "POST",

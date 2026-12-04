@@ -11,8 +11,8 @@ export function lang() { return current; }
 
 export async function init() {
   const [ms, en] = await Promise.all([
-    fetch("/i18n/ms.json").then((r) => r.json()),
-    fetch("/i18n/en.json").then((r) => r.json()),
+    fetch("/i18n/ms.json?v=12").then((r) => r.json()),
+    fetch("/i18n/en.json?v=12").then((r) => r.json()),
   ]);
   DICTS.ms = ms;
   DICTS.en = en;

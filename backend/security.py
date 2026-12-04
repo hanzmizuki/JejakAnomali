@@ -11,11 +11,16 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 CSP = (
     "default-src 'self'; "
-    "script-src 'self'; "
+    # 'wasm-unsafe-eval' lets the vendored OCR engine compile WebAssembly;
+    # it does NOT allow eval() of JavaScript strings.
+    "script-src 'self' 'wasm-unsafe-eval'; "
+    "worker-src 'self'; "
     "style-src 'self'; "
     "img-src 'self' data: blob:; "
     "font-src 'self'; "
-    "connect-src 'self'; "
+    # data: lets the OCR core stream-compile its embedded WebAssembly;
+    # it cannot reach any other host.
+    "connect-src 'self' data:; "
     "frame-ancestors 'none'; "
     "base-uri 'none'; "
     "form-action 'self'; "
@@ -36,6 +41,10 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         response.headers["X-Frame-Options"] = "DENY"
+        # pages must revalidate so a redesign is never mixed with a stale cached page
+        path = request.url.path
+        if path == "/" or path.endswith(".html"):
+            response.headers["Cache-Control"] = "no-cache"
         if request.url.scheme == "https":
             response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
         return response

@@ -92,10 +92,19 @@ RULE_FLOORS = {
 }
 
 
+# A brand name on a throw-away host (free hosting or a scam-favoured ending)
+# is near-certain phishing: real banks and e-wallets never do this.
+_IMPERSONATION = {"spoofing.typosquat", "spoofing.brand_embedded", "spoofing.punycode"}
+_THROWAWAY_HOST = {"links.free_hosting", "links.tld_suspicious"}
+
+
 def _floor_for(findings: list[Finding]) -> int:
     floor = 0
     for f in findings:
         floor = max(floor, RULE_FLOORS.get(f.rule, 0), int(f.data.get("floor", 0) or 0))
+    rules = {f.rule for f in findings}
+    if rules & _IMPERSONATION and rules & _THROWAWAY_HOST:
+        floor = max(floor, 80)
     return floor
 
 

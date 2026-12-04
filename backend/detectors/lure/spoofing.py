@@ -98,6 +98,8 @@ class SpoofingDetector:
                 embedded = _embedded_brand(domain, brand_list)
                 if embedded is None:
                     embedded = _fuzzy_embedded_brand(domain, brand_list)
+                if embedded is None:
+                    embedded = _alias_brand(domain, brands.get("aliases") or {})
                 if embedded:
                     findings.append(
                         Finding(
@@ -111,7 +113,11 @@ class SpoofingDetector:
                         )
                     )
 
-        # 3. free-mail used with a corporate display name (e.g. "Maybank
+        # 3. fake e-wallet "Money Packet" / angpow links: real ones live only on
+        # the e-wallet's own domain, anything else is a phishing page
+        findings.extend(_fake_money_packets(text, urls or [], brands.get("money_packet") or {}))
+
+        # 4. free-mail used with a corporate display name (e.g. "Maybank
         # Support <support.secure@gmail.com>")
         for m in _EMAIL_RE.finditer(text):
             domain = m.group(1).lower()
@@ -210,3 +216,64 @@ def _brand_in_context(context: str, brand_list: list[str]) -> str | None:
         if label in context.lower():
             return brand
     return None
+
+
+def _is_official(host: str, officials: list[str]) -> bool:
+    host = host.lower().rstrip(".")
+    return any(host == o or host.endswith("." + o) for o in officials)
+
+
+def _alias_brand(domain: str, aliases: dict[str, list[str]]) -> str | None:
+    """Short brand names hidden in a fake domain: 'tng-h18.rewardh5.web.id'
+    uses 'tng' (Touch 'n Go) but is not tngdigital.com.my. Labels are split on
+    dots and hyphens; aliases of 4+ letters also match as a label prefix
+    ('maybankverify'), 3-letter ones must be a whole label to avoid noise."""
+    labels = [l for l in re.split(r"[.\-_]", domain.lower()) if l]
+    for alias, officials in aliases.items():
+        if _is_official(domain, officials):
+            continue
+        a = alias.lower()
+        for label in labels:
+            if label == a or (len(a) >= 4 and label.startswith(a)):
+                return officials[0]
+    return None
+
+
+# scheme / www links only: linear-time (no nested quantifiers over dots)
+_URLISH_RE = re.compile(r"(?:https?://|www\.)[^\s<>\"')\]]{1,2048}", re.IGNORECASE)
+
+
+def _fake_money_packets(text: str, urls: list[str], cfg: dict) -> list[Finding]:
+    officials = [o.lower() for o in cfg.get("official") or []]
+    words = [w.lower() for w in cfg.get("words") or []]
+    if not officials or not words:
+        return []
+    # cheap gate: nothing to do unless a money-packet word appears at all
+    haystack = (text + " " + " ".join(urls)).lower()
+    if not any(w in haystack for w in words):
+        return []
+    out: list[Finding] = []
+    seen: set[str] = set()
+    cands = [(m.start(), m.group()) for m in _URLISH_RE.finditer(text)] + [(-1, u) for u in urls]
+    for offset, url in cands:
+        url = url.rstrip(".,;:!?")
+        try:
+            parts = urlsplit(url if "://" in url else "http://" + url)
+        except ValueError:
+            continue
+        host = (parts.hostname or "").lower()
+        if not host or host in seen or len(host) > MAX_DOMAIN_LEN:
+            continue
+        rest = (parts.path + "?" + parts.query + "#" + parts.fragment).lower()
+        if any(w in rest or w in host for w in words) and not _is_official(host, officials):
+            seen.add(host)
+            out.append(Finding(
+                rule="spoofing.fake_money_packet",
+                category="spoofing",
+                weight=24,
+                snippet=trim_snippet(host),
+                offset=max(offset, 0),
+                detail=f"Money Packet / angpow link on {host}, not the official e-wallet site",
+                data={"host": host, "official": officials[0], "floor": 80},
+            ))
+    return out

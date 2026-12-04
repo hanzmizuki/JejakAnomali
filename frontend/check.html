@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="JejakAnomali — semak mesej, screenshot chat, kod QR atau pautan yang mencurigakan sebelum anda klik.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070A09">
+  <title>Semak — JejakAnomali</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/prefs-early.js?v=12"></script>
+  <link rel="stylesheet" href="/css/fonts.css?v=12">
+  <link rel="stylesheet" href="/css/tokens.css?v=12">
+  <link rel="stylesheet" href="/css/base.css?v=12">
+  <link rel="stylesheet" href="/css/layout.css?v=12">
+  <link rel="stylesheet" href="/css/components.css?v=12">
+  <link rel="stylesheet" href="/css/pages.css?v=12">
+  <script type="module" src="/js/app.js?v=12"></script>
+</head>
+<body data-page="check" data-title="page.check">
+<div class="shell">
+  <main id="main" class="main" tabindex="-1">
+    <header class="page-head">
+      <span class="eyebrow"><span data-icon="shield" data-size="16"></span><span data-i18n="check.eyebrow">Penyemak penipuan</span></span>
+      <h1 data-i18n="check.title">Semak dulu, baru klik</h1>
+      <p data-i18n="check.lead">Pilih apa yang anda terima, tampal atau muat naik, dan kami beritahu dalam bahasa mudah sama ada ia selamat.</p>
+    </header>
+
+    <div class="check-grid">
+      <div class="check-main">
+        <section class="card stack" aria-labelledby="step1-h">
+          <h2 id="step1-h" class="step-title"><span class="step-num" aria-hidden="true">1</span><span data-i18n="check.step1">Apa yang anda mahu semak?</span></h2>
+          <div class="tiles" role="tablist" aria-labelledby="step1-h" id="mode-tiles">
+            <button type="button" class="tile" role="tab" id="mode-message" data-mode="message" aria-controls="panel-message" aria-selected="true">
+              <span class="ico-box" data-icon="message"></span>
+              <span class="tile-title" data-i18n="mode.message">Mesej</span>
+              <span class="tile-sub" data-i18n="mode.messageSub">SMS, WhatsApp, e-mel</span>
+            </button>
+            <button type="button" class="tile" role="tab" id="mode-shot" data-mode="shot" aria-controls="panel-shot" aria-selected="false" tabindex="-1">
+              <span class="ico-box" data-icon="image"></span>
+              <span class="tile-title" data-i18n="mode.shot">Screenshot</span>
+              <span class="tile-sub" data-i18n="mode.shotSub">Gambar skrin chat</span>
+            </button>
+            <button type="button" class="tile" role="tab" id="mode-qr" data-mode="qr" aria-controls="panel-qr" aria-selected="false" tabindex="-1">
+              <span class="ico-box" data-icon="qr"></span>
+              <span class="tile-title" data-i18n="mode.qr">Kod QR</span>
+              <span class="tile-sub" data-i18n="mode.qrSub">DuitNow, poster</span>
+            </button>
+            <button type="button" class="tile" role="tab" id="mode-link" data-mode="link" aria-controls="panel-link" aria-selected="false" tabindex="-1">
+              <span class="ico-box" data-icon="link"></span>
+              <span class="tile-title" data-i18n="mode.link">Pautan</span>
+              <span class="tile-sub" data-i18n="mode.linkSub">Link yang diterima</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card stack" aria-labelledby="step2-h">
+          <h2 id="step2-h" class="step-title"><span class="step-num" aria-hidden="true">2</span><span id="step2-text" data-i18n="check.step2.message">Tampal mesej di bawah</span></h2>
+
+          <div class="mode-panel" id="panel-message" role="tabpanel" aria-labelledby="mode-message">
+            <label class="sr-only" for="message-input" data-i18n="input.label">Mesej yang anda terima</label>
+            <textarea id="message-input" class="textarea" maxlength="20000" data-i18n-ph="input.placeholder"
+              placeholder="Tampal mesej, SMS atau link yang mencurigakan di sini…"></textarea>
+            <div class="input-toolbar">
+              <button type="button" class="btn btn-secondary" id="paste-btn"><span data-icon="clipboard"></span><span data-i18n="input.paste">Tampal</span></button>
+              <button type="button" class="btn btn-ghost" id="clear-btn"><span data-icon="x"></span><span data-i18n="action.clear">Padam</span></button>
+              <label class="btn btn-ghost file-btn"><span data-icon="upload"></span><span data-i18n="check.pickEml">Fail e-mel (.eml)</span><input type="file" id="eml-input" accept=".eml,message/rfc822"></label>
+              <span class="count" id="char-count" aria-hidden="true">0</span>
+            </div>
+            <div class="stack-sm">
+              <span class="muted small" data-i18n="input.examples">Tiada mesej? Cuba contoh:</span>
+              <div class="chips">
+                <button type="button" class="chip" data-example="bank"><span data-icon="bank"></span><span data-i18n="input.exampleBank">SMS bank palsu</span></button>
+                <button type="button" class="chip" data-example="parcel"><span data-icon="package"></span><span data-i18n="input.exampleParcel">Penipuan parcel</span></button>
+                <button type="button" class="chip" data-example="job"><span data-icon="briefcase"></span><span data-i18n="input.exampleJob">Tawaran kerja</span></button>
+                <button type="button" class="chip" data-example="safe"><span data-icon="check-circle"></span><span data-i18n="input.exampleSafe">Mesej selamat</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="mode-panel" id="panel-shot" role="tabpanel" aria-labelledby="mode-shot" hidden></div>
+          <div class="mode-panel" id="panel-qr" role="tabpanel" aria-labelledby="mode-qr" hidden></div>
+          <div class="mode-panel" id="panel-link" role="tabpanel" aria-labelledby="mode-link" hidden></div>
+
+          <div id="notice-host" class="stack-sm" aria-live="polite"></div>
+
+          <div class="check-cta" id="check-cta">
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="check-btn"><span data-icon="search" data-size="22"></span><span id="check-label" data-i18n="action.check">Semak sekarang</span></button>
+            <p class="kbd-hint" data-i18n="input.kbd">Tekan Ctrl + Enter untuk semak</p>
+          </div>
+          <p class="more-ways"><span data-icon="lock" data-size="16"></span> <span data-i18n="check.privacy">Mesej tidak disimpan. Pautan tidak dibuka. Gambar dibaca dalam peranti anda sahaja.</span></p>
+        </section>
+      </div>
+
+      <div class="check-side" aria-label="Keputusan">
+        <div id="verdict-host"></div>
+      </div>
+    </div>
+    <div id="result-host" class="result-stack"></div>
+  </main>
+</div>
+</body>
+</html>

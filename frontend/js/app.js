@@ -1,13 +1,17 @@
-/* app.js — Simple mode controller: paste → check → verdict flow.
- * Uses api.js for network, render.js for DOM, motion.js for animation. */
-import { checkMessage, checkEml } from "./api.js?v=4";
-import { init as i18nInit, t, lang, setLang, onChange } from "./i18n.js";
-import * as render from "./render.js?v=4";
-import { el, clear } from "./safe-dom.js?v=4";
-import { pageRise, ringScanning, ringLock, revealReasons, shakeOnce } from "./motion.js?v=4";
-import { shareWarning } from "./share.js?v=4";
+/* app.js — checker page controller.
+ *   1. pick a mode (Mesej · Screenshot · QR · Pautan)  2. paste / upload
+ *   3. plain-language verdict → reasons → what to do (buttons).
+ * Network: api.js · DOM: render.js · motion: motion.js · chrome: shell.js */
+import { checkMessage, checkEml } from "./api.js?v=12";
+import { initShell, applyI18n, t, lang, onChange } from "./shell.js?v=12";
+import * as render from "./render.js?v=12";
+import { el, clear } from "./safe-dom.js?v=12";
+import { pageRise, ringLock, revealReasons, shakeOnce, reduced } from "./motion.js?v=12";
+import { shareWarning } from "./share.js?v=12";
+import { toolPanel, setChecker } from "./tools.js?v=12";
 
 const MAX_MESSAGE_BYTES = 20000;
+const MODES = ["message", "shot", "qr", "link"];
 
 const EXAMPLES = {
   bank: "PERBANKAN: Maybank2u akaun anda akan disekat dalam 24 jam. Sila sahkan identiti anda segera di http://maybank2u-secure.top/verify atau akaun anda akan ditutup secara kekal. Jangan beritahu sesiapa. -PIHAK BANK",
@@ -16,137 +20,170 @@ const EXAMPLES = {
   safe: "Hey, are we still on for lunch tomorrow at the usual place? I'll book the table around noon. See you then!",
 };
 
-const state = {
-  result: null,
-  messageText: "",
-  scanning: false,
-  currentAnim: null,
-};
-
+const state = { mode: "message", result: null, messageText: "", busy: false, panels: {} };
 const $ = (sel) => document.querySelector(sel);
 
-function initTheme() {
-  const saved = localStorage.getItem("ja.theme");
-  if (saved) document.documentElement.dataset.theme = saved;
-  else if (matchMedia("(prefers-color-scheme: light)").matches)
-    document.documentElement.dataset.theme = "light";
-
-  const step = parseInt(localStorage.getItem("ja.textsize") || "1", 10);
-  document.documentElement.style.setProperty("--step", String(step));
-
-  if (localStorage.getItem("ja.anim") === "off") document.body.dataset.anim = "off";
+/* ---------------- notices ---------------- */
+let noticeTimer = null;
+function showNotice(text, kind = "warn") {
+  const host = clear($("#notice-host"));
+  host.append(el("div", { class: `notice ${kind === "warn" ? "" : kind}`, role: kind === "ok" ? "status" : "alert" }, el("p", {}, text)));
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => clear(host), 6000);
 }
 
-function wireControls() {
-  const input = $("#message-input");
-  const checkBtn = $("#check-btn");
+/* ---------------- modes (tiles = tabs) ---------------- */
+function setMode(mode, { focus = false } = {}) {
+  if (!MODES.includes(mode)) mode = "message";
+  state.mode = mode;
+  for (const m of MODES) {
+    const tab = $(`#mode-${m}`);
+    const panel = $(`#panel-${m}`);
+    const on = m === mode;
+    tab.setAttribute("aria-selected", String(on));
+    tab.tabIndex = on ? 0 : -1;
+    panel.hidden = !on;
+  }
+  if (mode !== "message" && !state.panels[mode]) mountTool(mode);
+  $("#check-cta").hidden = mode !== "message";
+  const step2 = $("#step2-text");
+  step2.dataset.i18n = `check.step2.${mode}`;
+  step2.textContent = t(`check.step2.${mode}`);
+  if (focus) $(`#mode-${mode}`).focus();
+  const url = new URL(location.href);
+  if (mode === "message") url.searchParams.delete("mode"); else url.searchParams.set("mode", mode);
+  history.replaceState(null, "", url);
+}
 
+function mountTool(mode) {
+  const host = clear($(`#panel-${mode}`));
+  const panel = toolPanel(mode);
+  state.panels[mode] = panel;
+  host.append(panel);
+}
+
+function wireModes() {
+  const tiles = [...document.querySelectorAll("#mode-tiles [role=tab]")];
+  tiles.forEach((tile, i) => {
+    tile.addEventListener("click", () => setMode(tile.dataset.mode));
+    tile.addEventListener("keydown", (e) => {
+      const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+      if (e.key in keys) {
+        e.preventDefault();
+        const next = tiles[(i + keys[e.key] + tiles.length) % tiles.length];
+        setMode(next.dataset.mode, { focus: true });
+      } else if (e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        setMode(tiles[e.key === "Home" ? 0 : tiles.length - 1].dataset.mode, { focus: true });
+      }
+    });
+  });
+}
+
+/* ---------------- message input ---------------- */
+function updateCount() {
+  const n = $("#message-input").value.length;
+  $("#char-count").textContent = n ? `${n.toLocaleString()} / 20,000` : "";
+}
+
+function wireInput() {
+  const input = $("#message-input");
+  input.addEventListener("input", updateCount);
+  input.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runCheck(input.value); }
+  });
+  $("#check-btn").addEventListener("click", () => runCheck(input.value));
   $("#paste-btn").addEventListener("click", async () => {
     try {
       const text = await navigator.clipboard.readText();
-      if (text) input.value = text.slice(0, MAX_MESSAGE_BYTES);
-      input.focus();
+      if (text) { input.value = text.slice(0, MAX_MESSAGE_BYTES); updateCount(); }
     } catch {
       showNotice(t("error.paste"));
-      input.focus();
     }
-  });
-
-  const chips = document.querySelectorAll("[data-example]");
-  chips.forEach((chip) => chip.addEventListener("click", () => {
-    input.value = EXAMPLES[chip.dataset.example] || "";
     input.focus();
-  }));
-
-  $("#eml-input").addEventListener("change", async (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    runCheck(null, file);
   });
-
-  checkBtn.addEventListener("click", () => runCheck(input.value));
-  input.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") runCheck(input.value);
-  });
-
   $("#clear-btn").addEventListener("click", () => {
     input.value = "";
+    updateCount();
     resetResult();
     input.focus();
   });
+  document.querySelectorAll("[data-example]").forEach((chip) => chip.addEventListener("click", () => {
+    input.value = EXAMPLES[chip.dataset.example] || "";
+    updateCount();
+    input.focus();
+  }));
+  $("#eml-input").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (file) runCheck(null, file);
+  });
 
-  $("#lang-btn").addEventListener("click", () => {
-    setLang(lang() === "ms" ? "en" : "ms");
+  // paste an image anywhere → screenshot reader (or the QR reader if that tab is open)
+  document.addEventListener("paste", (e) => {
+    const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith("image/"));
+    if (!item) return;
+    e.preventDefault();
+    const target = state.mode === "qr" ? "qr" : "shot";
+    setMode(target);
+    state.panels[target].handleFile(item.getAsFile());
   });
-  $("#theme-btn").addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("ja.theme", next);
-  });
-  $("#textsize-btn").addEventListener("click", () => {
-    const cur = parseInt(localStorage.getItem("ja.textsize") || "1", 10);
-    const next = cur >= 3 ? 1 : cur + 1;
-    localStorage.setItem("ja.textsize", String(next));
-    document.documentElement.style.setProperty("--step", String(next));
+
+  // screenshot / QR / link tools hand their text to the same checker
+  setChecker((text) => {
+    input.value = text.slice(0, MAX_MESSAGE_BYTES);
+    updateCount();
+    runCheck(input.value);
   });
 }
 
-function showNotice(text) {
-  const host = $("#notice-host");
-  clear(host);
-  host.append(el("div", { class: "notice", role: "alert" }, el("p", {}, text)));
-  setTimeout(() => clear(host), 5000);
+/* ---------------- verdict + results ---------------- */
+function showVerdict(stateName, result = null) {
+  const host = clear($("#verdict-host"));
+  const panel = render.verdictPanel(stateName, result);
+  host.append(panel);
+  return panel;
 }
 
 function setBusy(busy) {
-  state.scanning = busy;
+  state.busy = busy;
   const btn = $("#check-btn");
   btn.disabled = busy;
-  btn.textContent = busy ? t("action.checking") : t("action.check");
+  btn.classList.toggle("is-busy", busy);
+  $("#check-label").textContent = t(busy ? "action.checking" : "action.check");
+  $("#result-host").setAttribute("aria-busy", String(busy));
 }
 
 function resetResult() {
   state.result = null;
-  const host = $("#result-host");
-  if (host) host.removeAttribute("aria-busy");
-  clear(host);
-  const idle = renderHeroRing();
-  if (idle) state.currentAnim = ringScanning(idle.querySelector(".ring-dots"));
+  clear($("#result-host"));
+  showVerdict("idle");
 }
 
 async function runCheck(message, emlFile = null) {
-  if (state.scanning) return;
-
+  if (state.busy) return;
   if (emlFile) {
     if (emlFile.size > 5 * 1024 * 1024) { showNotice(t("error.limit")); return; }
+    state.messageText = "";
   } else {
-    if (!message || !message.trim()) { showNotice(t("result.empty")); return; }
+    if (!message || !message.trim()) { showNotice(t("result.empty")); $("#message-input").focus(); return; }
     if (new Blob([message]).size > MAX_MESSAGE_BYTES) { showNotice(t("error.limit")); return; }
     state.messageText = message;
   }
 
   setBusy(true);
-  const host = $("#result-host");
-  clear(host);
-
-  // scanning state: the hero ring itself spins; stop any previous loop
-  if (state.currentAnim) { state.currentAnim.pause(); state.currentAnim = null; }
-  const ring = renderHeroRing(null);
-  if (ring) {
-    host.setAttribute("aria-busy", "true");
-    state.currentAnim = ringScanning(ring.querySelector(".ring-dots")) || state.currentAnim;
-  }
+  clear($("#result-host"));
+  showVerdict("busy");
+  scrollToVerdict();
 
   try {
-    const result = emlFile
-      ? await checkEml(emlFile, lang())
-      : await checkMessage(message, lang(), null);
+    const result = emlFile ? await checkEml(emlFile, lang()) : await checkMessage(message, lang(), null);
     state.result = result;
     renderResult(result);
-    saveHistory(result, emlFile ? "(.eml)" : message);
+    saveHistory(result, emlFile ? `(${emlFile.name || ".eml"})` : message);
   } catch (err) {
-    clear(host);
-    host.append(render.errorPanel(
+    showVerdict("idle");
+    $("#result-host").append(render.errorPanel(
       err.status === 413 ? t("error.limit")
         : (err.code && err.message) ? err.message   // server's specific, localised hint
         : t("error.generic"),
@@ -156,44 +193,48 @@ async function runCheck(message, emlFile = null) {
   }
 }
 
-function renderResult(result) {
-  const host = $("#result-host");
-  clear(host);
-  host.removeAttribute("aria-busy");
-
-  const ring = renderHeroRing(result);
-  const grid = el("div", { class: "result-grid" },
-    el("div", { class: "rg-left stack" },
-      render.verdictCard(result),
-      render.reasonsPanel(result)),
-    el("div", { class: "rg-right stack" },
-      render.whatToDoPanel(result),
-      render.shareButton(result, onShare),
-      render.helpPanel()));
-
-  host.append(grid, el("div", { class: "stack" },
-    render.originalMessage(result, state.messageText),
+function renderResult(result, animate = true) {
+  const verdict = showVerdict("done", result);
+  const host = clear($("#result-host"));
+  host.append(
+    render.reasonsPanel(result),
+    render.whatToDoPanel(result, { onShare, onNew: newCheck }),
+    render.originalMessage(result, state.messageText) || el("span", { hidden: true }),
     render.techDetails(result),
-    el("button", { class: "btn btn-ghost", onclick: () => {
-      resetResult();
-      $("#message-input").focus();
-    } }, "↺ ", t("action.newCheck"))));
+    el("button", { type: "button", class: "btn btn-ghost btn-block", onclick: newCheck },
+      el("span", { "data-icon": "refresh" }), t("action.newCheck")));
+  applyI18n(host);
 
-  // motion: lock ring, reveal reasons, one gentle shake for scam verdicts
-  if (state.currentAnim) { state.currentAnim.pause(); state.currentAnim = null; }
-  ringLock(ring, result.overall_score, result.level);
+  ringLock(verdict.querySelector(".ring-wrap"), result.overall_score);
+  if (!animate) return;
   revealReasons(host.querySelectorAll(".reason"));
-  if (result.level === "scam") shakeOnce(host.querySelector(".verdict-badge"));
-  pageRise("#result-host .card");
+  if (result.level === "scam") shakeOnce(verdict.querySelector(".verdict-title"));
+  pageRise("#result-host > .card");
+}
+
+function scrollToVerdict() {
+  if (matchMedia("(min-width: 1024px)").matches) return;  // side-by-side on desktop
+  $("#verdict-host").scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+}
+
+function newCheck() {
+  resetResult();
+  setMode("message");
+  const input = $("#message-input");
+  input.value = "";
+  updateCount();
+  input.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "center" });
+  input.focus({ preventScroll: true });
 }
 
 async function onShare() {
   if (!state.result) return;
-  const label = lang() === "ms" ? state.result.label_ms : state.result.label_en;
-  const outcome = await shareWarning(state.result, label, t("result.why"));
-  if (outcome === "copied") showNotice(t("shared.copied"));
+  const outcome = await shareWarning(state.result, render.labelOf(state.result), t("result.why"));
+  if (outcome === "copied") showNotice(t("shared.copied"), "ok");
+  else if (outcome === "failed") showNotice(t("error.generic"), "error");
 }
 
+/* history lives only in this browser (localStorage), max 20 entries */
 function saveHistory(result, sourceText) {
   try {
     const history = JSON.parse(localStorage.getItem("ja.history") || "[]");
@@ -201,38 +242,35 @@ function saveHistory(result, sourceText) {
       at: new Date().toISOString(),
       score: result.overall_score,
       level: result.level,
-      label: lang() === "ms" ? result.label_ms : result.label_en,
-      preview: String(sourceText).slice(0, 80),
+      label_ms: result.label_ms,
+      label_en: result.label_en,
+      kind: state.mode,
+      preview: String(sourceText).slice(0, 120),
     });
     localStorage.setItem("ja.history", JSON.stringify(history.slice(0, 20)));
   } catch { /* storage full/blocked — history is best-effort */ }
 }
 
 function relabel() {
-  // re-render current result in the new language
-  if (state.result) renderResult(state.result);
-}
-
-function renderHeroRing(result = null) {
-  const host = $("#hero-ring");
-  if (!host) return null;
-  clear(host);
-  const ring = render.scannerRing(result);
-  host.append(ring);
-  return ring;
+  // tools have their own strings: rebuild idle ones in the new language
+  for (const m of Object.keys(state.panels)) {
+    if (m === state.mode) mountTool(m); else delete state.panels[m];
+  }
+  setMode(state.mode);
+  if (state.result) renderResult(state.result, false);
+  else if (!state.busy) showVerdict("idle");
+  updateCount();
 }
 
 async function boot() {
-  initTheme();
-  wireControls();
-  await i18nInit();
+  wireModes();
+  wireInput();
+  await initShell();
   onChange(relabel);
-  const idleRing = renderHeroRing();
-  if (idleRing) {
-    // gentle idle orbit on the hero ring; stops on first check
-    state.currentAnim = ringScanning(idleRing.querySelector(".ring-dots"));
-  }
-  pageRise("main .card");
+  setMode(new URLSearchParams(location.search).get("mode") || "message");
+  showVerdict("idle");
+  pageRise("#main .card, #verdict-host .verdict");
 }
 
-document.addEventListener("DOMContentLoaded", boot);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
