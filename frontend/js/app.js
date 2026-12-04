@@ -147,7 +147,9 @@ async function runCheck(message, emlFile = null) {
   } catch (err) {
     clear(host);
     host.append(render.errorPanel(
-      err.status === 413 ? t("error.limit") : t("error.generic"),
+      err.status === 413 ? t("error.limit")
+        : (err.code && err.message) ? err.message   // server's specific, localised hint
+        : t("error.generic"),
       () => runCheck(emlFile ? null : $("#message-input").value, emlFile)));
   } finally {
     setBusy(false);

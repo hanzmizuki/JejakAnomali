@@ -47,6 +47,12 @@ def score_lure(findings: list[Finding]) -> dict:
     bonus = (0, 0, 8, 14)[min(active_cats, 3)]
 
     overall = min(100, round(sum(category_scores.values()) + bonus))
+    # Some single signals are strong enough on their own that the verdict
+    # must never read "safe": an APK by chat, a lookalike bank domain, a
+    # request to forward a verification code. A floor lifts the overall
+    # score to at least that band, whatever the additive weights say.
+    floor = _floor_for(findings)
+    overall = min(100, max(overall, floor))
     level, label_ms, label_en, icon = _verdict_for(overall)
 
     return {
@@ -74,6 +80,23 @@ def score_lure(findings: list[Finding]) -> dict:
             for cat in CATEGORY_CAPS
         ],
     }
+
+
+# Rules whose mere presence sets a minimum overall score. Detectors may also
+# attach a per-finding floor via ``Finding.data["floor"]`` for context-
+# dependent cases (e.g. a job lure only becomes "likely" with 2+ signals).
+RULE_FLOORS = {
+    "spoofing.typosquat": 50,
+    "spoofing.brand_embedded": 50,
+    "spoofing.punycode": 50,
+}
+
+
+def _floor_for(findings: list[Finding]) -> int:
+    floor = 0
+    for f in findings:
+        floor = max(floor, RULE_FLOORS.get(f.rule, 0), int(f.data.get("floor", 0) or 0))
+    return floor
 
 
 def _verdict_for(score: int) -> tuple[str, str, str, str]:

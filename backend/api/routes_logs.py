@@ -45,7 +45,9 @@ def _analyze_logs(log_text: str, lang: str) -> dict:
             "rule": f.rule,
             "severity": f.severity,
             "summary": f.summary,
-            "label_ms": anomaly_tpl_ms.get(f.category, f.category),
+            "label_ms": anomaly_tpl_ms.get(f.category, f.category).format(
+                takeover=" — akaun berjaya diceroboh" if f.data.get("takeover") else ""
+            ),
             "user": f.data.get("user"),
             "ip": f.data.get("ip"),
             "data": f.data,

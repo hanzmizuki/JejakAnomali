@@ -113,6 +113,8 @@ def _top_reasons(findings: list[Finding], tmpl, lang: str) -> list[dict]:
     seen_rules: set[str] = set()
     chosen: list[Finding] = []
     for f in sorted(findings, key=lambda f: -f.weight):
+        if f.weight <= 2:
+            continue  # demoted cue (e.g. "TAC" inside a bank's own "don't share" notice)
         if f.rule in seen_rules:
             continue
         seen_rules.add(f.rule)

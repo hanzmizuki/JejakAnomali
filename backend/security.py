@@ -95,9 +95,27 @@ def escape_csv_cell(value: str) -> str:
     return value
 
 
+# Specific, actionable messages for errors the user can fix themselves.
+ERROR_MESSAGES = {
+    "empty_message": {
+        "ms": "Mesej kosong. Tampal mesej yang ingin disemak dahulu.",
+        "en": "The message is empty. Paste the message you want to check first.",
+    },
+    "payload_too_large": {
+        "ms": "Mesej atau fail terlalu besar. Cuba bahagian yang lebih pendek.",
+        "en": "The message or file is too large. Try a shorter part.",
+    },
+    "rate_limited": {
+        "ms": "Terlalu banyak semakan. Tunggu sebentar dan cuba lagi.",
+        "en": "Too many checks. Please wait a moment and try again.",
+    },
+}
+
+
 def friendly_error_response(status: int, error: str, lang: str = "ms") -> JSONResponse:
+    msgs = ERROR_MESSAGES.get(error, FRIENDLY_ERROR)
     return JSONResponse(
         status_code=status,
-        content={"error": error, "message": FRIENDLY_ERROR.get(lang, FRIENDLY_ERROR["en"])},
+        content={"error": error, "message": msgs.get(lang, msgs["en"])},
         headers={"Retry-After": "30"} if status == 429 else {},
     )

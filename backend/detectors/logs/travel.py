@@ -72,26 +72,28 @@ class TravelDetector:
             off = [e for e in timed if e.ts and self._is_off_hours(e.ts)]
             if off:
                 usual = self._usual_hours(timed)
-                if usual and not any(usual[0] <= e.ts.hour <= usual[1] for e in off):
-                    findings.append(
-                        LogFinding(
-                            rule="travel.off_hours",
-                            category=self.category,
-                            severity=min(10, 3 + len(off) // 5),
-                            summary=(
-                                f"User '{user}' was active at unusual hours "
-                                f"({off[0].ts:%H:%M}–{off[-1].ts:%H:%M}) "
-                                f"outside their usual {usual[0]:02d}:00–{usual[1]:02d}:00"
-                            ),
-                            evidence=off[:15],
-                            data={
-                                "user": user,
-                                "first": off[0].ts.isoformat(),
-                                "last": off[-1].ts.isoformat(),
-                                "usual": list(usual),
-                            },
-                        )
+                baseline = (
+                    f"outside their usual {usual[0]:02d}:00–{usual[1]:02d}:59"
+                    if usual else "with no normal-hours activity in this log"
+                )
+                findings.append(
+                    LogFinding(
+                        rule="travel.off_hours",
+                        category=self.category,
+                        severity=min(10, 3 + len(off) // 5),
+                        summary=(
+                            f"User '{user}' was active at unusual hours "
+                            f"({off[0].ts:%H:%M}–{off[-1].ts:%H:%M}) {baseline}"
+                        ),
+                        evidence=off[:15],
+                        data={
+                            "user": user,
+                            "first": off[0].ts.isoformat(),
+                            "last": off[-1].ts.isoformat(),
+                            "usual": list(usual) if usual else None,
+                        },
                     )
+                )
         return findings
 
     @staticmethod
@@ -115,9 +117,13 @@ class TravelDetector:
 
     @staticmethod
     def _usual_hours(timed: list[LogEvent]) -> tuple[int, int] | None:
-        hours = sorted({e.ts.hour for e in timed})
+        # Baseline from normal-hours activity only: computing it from the
+        # off-hours events being judged produced inverted windows such as
+        # "07:00–06:00" (midpoint 03 clamped to max(7, 0)..min(23, 6)).
+        hours = sorted(
+            e.ts.hour for e in timed
+            if not any(e.ts.hour in rng for rng in OFF_HOURS)
+        )
         if not hours:
             return None
-        # mode-based "usual" active range
-        mid = hours[len(hours) // 2]
-        return (max(7, mid - 3), min(23, mid + 3))
+        return (hours[0], hours[-1])

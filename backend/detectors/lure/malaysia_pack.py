@@ -1,89 +1,327 @@
 """Malaysia scam pack: local patterns that generic detectors miss —
-fake bank SMS wording, LHDN/PDRM impersonation, parcel delivery scams,
-job offer scams, 'Macau scam' calls, and APK files over WhatsApp."""
+fake bank SMS wording, LHDN/PDRM/court impersonation (Macau scam), parcel
+and courier scams, job/task scams, investment scams, aid/EPF bait, prize
+fees, marketplace fake-buyer links, "new number" family emergencies, bill
+disconnection threats, loan scams, code-forwarding (WhatsApp takeover)
+and APK files over chat.
+
+Scenario rules combine two or more cues (e.g. *authority* + *threat* +
+*contact vector*) so that one word alone never fires. Rules that describe a
+near-certain scam attach ``data["floor"]`` — the minimum overall score the
+verdict may show (25 = Berhati-hati, 50 = Berkemungkinan penipuan)."""
 from __future__ import annotations
 
 import re
 
 from backend.detectors.base import Finding, trim_snippet
+from backend.detectors.lure.links import _URL_RE
 
-_APK_RE = re.compile(r"\b[\w.-]+\.apk\b", re.IGNORECASE)
-_PHONE_RE = re.compile(r"(?:\+?6?01\d[-\s]?\d{3,4}[-\s]?\d{4})", re.IGNORECASE)
+I = re.IGNORECASE
+
+CAUTION = 30   # floor inside the "caution" band
+LIKELY = 55    # floor inside the "likely" band
+HIGH = 62      # strong single signals (APK, safe-account transfer)
+
+_APK_RE = re.compile(r"\b[\w.-]+\.apk\b", I)
+# Malaysian mobile (01x-xxxx xxxx) and landline (03-xxxx xxxx) numbers
+_PHONE_RE = re.compile(
+    r"(?<!\d)(?:\+?60|0)(?:1\d[-\s]?\d{3,4}[-\s]?\d{4}|[3-9][-\s]?\d{3,4}[-\s]?\d{4})(?!\d)"
+)
 _BANK_SMS_RE = re.compile(
     r"(?:maybank|m2u|cimb|rhb|public bank|bank islam|bsn|ambank|hsbc|ocbc|uob)"
     r"[\s:.-]{0,3}(?:\+|no\.?\s)?\d{4,7}",
-    re.IGNORECASE,
+    I,
 )
-_WHATSAPP_SHARE_RE = re.compile(r"whatsapp|whatsapp.com|wa\.me", re.IGNORECASE)
-_MACAU_RE = re.compile(r"macau scam|scam macau|telemarketer|pdrm\b|polis diraja", re.IGNORECASE)
-_PARCEL_RE = re.compile(r"pakej|parcel|poslaju|custom\s?fee|cukai import|tuntutan", re.IGNORECASE)
+_WHATSAPP_SHARE_RE = re.compile(r"whatsapp|wa\.me", I)
+_MACAU_RE = re.compile(r"macau scam|scam macau|telemarketer|\bpdrm\b|polis diraja|bukit aman", I)
+_PARCEL_RE = re.compile(r"pakej|parcel|poslaju|pos laju|bungkusan|custom\s?fee|cukai import|kastam|customs", I)
+_PAY_RE = re.compile(r"\bbayar\w*|\bfee\b|payment|\bpay\b|\bwang\b|\brm\s?\d|clearance|bank[\s-]?in", I)
+
+# ---- scenario cue sets -------------------------------------------------
+_CODE_REQUEST_RE = re.compile(
+    r"(?:forward|hantar(?:kan)?|kongsi|share|send|bagi|beri(?:kan)?|balas|reply|sebut|bacakan|tell)"
+    r"\b[^.!?\n]{0,40}\b(?:kod|codes?|tac|otp)\b"
+    r"|\b(?:kod|codes?|tac|otp)\b[^.!?\n]{0,40}"
+    r"(?:tersilap|salah hantar|wrong number|by mistake|kat saya|pada saya|to me|forward)"
+    r"|(?:tersilap|salah) hantar kod",
+    I,
+)
+# "Do not share this TAC" / "jangan kongsi kod" is a warning, not a request
+_NEGATION_RE = re.compile(r"\b(?:not|never|don'?t|jangan|tidak|tak|bukan)\s+(?:\w+\s+)?$", I)
+_SAFE_ACCOUNT_RE = re.compile(
+    r"akaun (?:yang )?selamat|safe account|secure account|akaun (?:siasatan|amanah) "
+    r"|akaun (?:bank negara|bnm)|(?:pindah|transfer)\w*[^.\n]{0,40}bank negara",
+    I,
+)
+_AUTHORITY_RE = re.compile(
+    r"\bpolis\b|\bpolice\b|\bpdrm\b|bukit aman|bank negara|\bbnm\b|mahkamah|\bcourt\b"
+    r"|\blhdn\b|\bhasil\b|\bjpj\b|\bkastam\b|\bsprm\b|\bmacc\b|\bjpn\b|imigresen",
+    I,
+)
+_THREAT_RE = re.compile(
+    r"waran|tangkap|arrest|\bsaman\b|summons|dakwa|siasatan|investigation"
+    r"|pengubahan wang|money laundering|disekat|dibekukan|\bsekat\b|frozen|blocked"
+    r"|tertunggak|outstanding|bayaran balik|refund|layak menerima|diskaun",
+    I,
+)
+_ACTION_RE = re.compile(
+    r"hubungi|\bcall\b|telefon|contact|\bbayar\w*|\bpay\b|pindah\w*|transfer|bank[\s-]?in"
+    r"|isi butiran|isi maklumat|butiran bank|nombor akaun",
+    I,
+)
+# stronger than _ACTION_RE: a plain "bayaran balik" notice is not a vector
+_CONTACT_RE = re.compile(
+    r"hubungi|\bcall\b|telefon|contact|pindah\w*|transfer|bank[\s-]?in|isi butiran|butiran bank|nombor akaun", I
+)
+_SECRECY_RE = re.compile(
+    r"jangan beritahu|jangan bagitahu|jangan matikan|don'?t tell|do not tell|keep this (?:secret|confidential)",
+    I,
+)
+
+_JOB_SIGNALS = [
+    re.compile(r"rm\s?[\d,]+(?:\s*-\s*rm\s?[\d,]+)?\s*(?:sehari|seminggu|sejam|/hari|per day|a day|daily|weekly|per week|an hour|per hour)", I),
+    re.compile(r"\b(?:like|subscribe|follow|review)\b[^.\n]{0,30}\b(?:video|tiktok|youtube|page|produk|product|post)", I),
+    re.compile(r"(?:kerja|part[\s-]?time|work|job)[^.\n]{0,40}(?:dari rumah|from home|tiada pengalaman|no experience)", I),
+    re.compile(r"(?:misi|tugasan|task|mission|order)[^.\n]{0,40}(?:deposit|komisen|commission)"
+               r"|deposit[^.\n]{0,40}(?:komisen|commission|tugasan|task|vip|misi)", I),
+    re.compile(r"telegram\s*@\w+|t\.me/\w+|(?:whatsapp|wa) (?:hr|admin|manager)|wa\.me/\d+", I),
+    re.compile(r"(?:earn|gaji|pendapatan|income)\s+rm\s?[\d,]+", I),
+    re.compile(r"(?:komisen|commission)\s*(?:sebanyak\s*)?\d+\s?%|(?:anda|you) (?:telah )?(?:terpilih|dipilih|selected)", I),
+]
+_JOB_CONTEXT_RE = re.compile(r"kerja|part[\s-]?time|\bjob\b|\bwork|recruit|gaji|\bhr\b|misi|tugasan|\btask|earn", I)
+
+_INVEST_SIGNALS = [
+    re.compile(r"(?:pulangan|untung|keuntungan|profit|returns?)\b[^.\n]{0,20}(?:dijamin|guaranteed|tetap|pasti)"
+               r"|(?:dijamin|guaranteed|pasti)\b[^.\n]{0,20}(?:pulangan|untung|profit|returns?)", I),
+    re.compile(r"modal selamat|capital (?:is )?(?:safe|protected)|tanpa risiko|risk[\s-]?free", I),
+    re.compile(r"\d+\s?%\s*(?:sebulan|seminggu|sehari|a month|per month|monthly|weekly|per week|daily)", I),
+    re.compile(r"slot (?:terhad|terakhir)|(?:only )?\d+ slots? (?:left|remaining)|limited slots?", I),
+    re.compile(r"(?:forex|crypto|kripto|bitcoin|usdt|signal|saham)[^.\n]{0,60}(?:vip|dijamin|guaranteed|deposit)"
+               r"|vip[^.\n]{0,30}(?:forex|crypto|signal)", I),
+]
+
+_AID_RE = re.compile(
+    r"\bstr\b|\bbsh\b|sumbangan tunai|bantuan|\bkwsp\b|\bepf\b|akaun 3|i-akaun|pengeluaran khas"
+    r"|baucar|voucher|ganjaran|rewards?|mata ganjaran|cashback|e-?wallet|touch\s?'?n\s?go|\btng\b",
+    I,
+)
+_PERSONAL_DATA_RE = re.compile(
+    r"\bic\b|mykad|kad pengenalan|nombor akaun|butiran bank|akaun bank|bank details|account number"
+    r"|kata laluan|password|\bpin\b|nama pengguna|username|log masuk|login",
+    I,
+)
+_CLAIM_RE = re.compile(r"tuntut|tebus|claim|redeem|mohon|apply", I)
+_CREDENTIAL_RE = re.compile(
+    r"kata laluan|password|\bpin\b|nama pengguna|username|\btac\b|\botp\b|nombor kad|card number|\bcvv\b|\bcvc\b",
+    I,
+)
+_SAFETY_NOTICE_RE = re.compile(
+    r"do not share|don'?t share|never share|will never ask|jangan (?:ber)?kongsi|tidak akan (?:me)?minta", I
+)
+
+_PRIZE_RE = re.compile(r"menang|memenangi|hadiah|cabutan bertuah|lucky draw|\bwon\b|\bprize|\bgift\b", I)
+_FEE_RE = re.compile(r"\bbayar\w*|\bpay\b|yuran|\bfee\b|kos penghantaran|caj\b|clearance|shipping", I)
+
+_MARKET_RE = re.compile(r"carousell|mudah\.my|marketplace|shopee|lazada|\bfb\b", I)
+_PAID_RE = re.compile(
+    r"dah bayar|sudah bayar|telah bayar|have paid|already paid|payment (?:has been )?(?:made|sent)"
+    r"|terima (?:duit|wang|bayaran)|receive (?:the )?(?:money|payment)|protection|escrow",
+    I,
+)
+
+_NEW_NUMBER_RE = re.compile(
+    r"nombor baru|nombor baharu|new number|(?:phone|fon|telefon) (?:lama )?(?:rosak|hilang)|tukar nombor", I
+)
+_MONEY_ASK_RE = re.compile(
+    r"pinjam|transfer|bank[\s-]?in|hantar duit|pindah\w*|send (?:me )?money|\brm\s?\d", I
+)
+
+_UTILITY_RE = re.compile(r"\btnb\b|elektrik|electricity|bekalan air|syabas|air selangor|indah water|unifi|celcom|maxis|digi|\bumobile", I)
+_CUTOFF_RE = re.compile(r"dipotong|potong|disconnect|diputuskan|ditamatkan|terminated|cut off", I)
+
+_LOAN_RE = re.compile(r"pinjaman|\bloan\b|ah long|kredit peribadi", I)
+_UPFRONT_RE = re.compile(
+    r"(?:yuran|fee|bayar\w*|deposit)[^.\n]{0,30}(?:dahulu|dulu|upfront|first|terlebih dahulu)"
+    r"|(?:yuran|fee) (?:guaman|proses|processing|legal)|blacklist|ctos|tanpa dokumen|lulus dalam",
+    I,
+)
+
+_ACCOUNT_LOCK_RE = re.compile(
+    r"(?:akaun|account|acc)\b[^.\n]{0,40}(?:disekat|dibekukan|digantung|kena block|blocked|block|suspended|frozen|freeze)",
+    I,
+)
+_CALL_RE = re.compile(r"hubungi|\bcall\b|telefon|contact|jangan matikan", I)
+
+_COURIER_RE = re.compile(r"j&t|\bjnt\b|poslaju|pos laju|gdex|ninja ?van|dhl|shopee express|parcel|bungkusan|pakej|delivery", I)
+_ADDRESS_RE = re.compile(r"alamat|address|kemaskini|kemas kini|dipulangkan|returned|tertahan|gagal dihantar|failed delivery", I)
+
+
+def _first(rx: re.Pattern, text: str):
+    return rx.search(text)
 
 
 class MalaysiaPackDetector:
     name = "malaysia_pack"
     category = "manipulation"
 
+    def _f(self, rule: str, weight: int, m: re.Match | None, text: str,
+           detail: str, floor: int = 0) -> Finding:
+        start = m.start() if m else 0
+        end = m.end() if m else min(len(text), 40)
+        return Finding(
+            rule=rule,
+            category=self.category,
+            weight=weight,
+            snippet=trim_snippet(text[start:end] if m else text[:40]),
+            offset=start,
+            detail=detail,
+            data={"floor": floor} if floor else {},
+        )
+
     def run(self, text: str, *, urls: list[str] | None = None) -> list[Finding]:
         findings: list[Finding] = []
+        has_url = bool(urls) or bool(_URL_RE.search(text))
+        has_phone = bool(_PHONE_RE.search(text))
+        safety_notice = bool(_SAFETY_NOTICE_RE.search(text))
+
+        # --- APK files ---------------------------------------------------
         for m in _APK_RE.finditer(text):
-            findings.append(
-                Finding(
-                    rule="my.apk_file",
-                    category=self.category,
-                    weight=18,
-                    snippet=trim_snippet(m.group()),
-                    offset=m.start(),
-                    detail="APK app file sent by chat — phones never need this to 'verify'",
-                )
-            )
-        # parcels with a payment ask are the classic delivery scam
-        if _PARCEL_RE.search(text) and re.search(
-            r"bayar|fee|payment|wang|rm\s?\d", text, re.IGNORECASE
-        ):
-            m = _PARCEL_RE.search(text)
-            findings.append(
-                Finding(
-                    rule="my.parcel_payment",
-                    category=self.category,
-                    weight=14,
-                    snippet=trim_snippet(text[m.start() : m.start() + 40]),
-                    offset=m.start(),
-                    detail="Parcel/customs fee request — common delivery scam pattern",
-                )
-            )
-        for m in _BANK_SMS_RE.finditer(text):
-            findings.append(
-                Finding(
-                    rule="my.bank_sms",
-                    category=self.category,
-                    weight=8,
-                    snippet=trim_snippet(m.group()),
-                    offset=m.start(),
-                    detail="Bank-style SMS footer — real bank SMS never asks you to click links",
-                )
-            )
-        for m in _MACAU_RE.finditer(text):
-            findings.append(
-                Finding(
-                    rule="my.macau_style",
-                    category=self.category,
-                    weight=12,
-                    snippet=trim_snippet(m.group()),
-                    offset=m.start(),
-                    detail="Mentions authorities/police in a pressure context (Macau-scam style)",
-                )
-            )
-        # APK over WhatsApp is the flagship local attack
+            findings.append(self._f(
+                "my.apk_file", 18, m, text,
+                "APK app file sent by chat — phones never need this to 'verify'", HIGH))
         if _APK_RE.search(text) and _WHATSAPP_SHARE_RE.search(text):
-            m = _APK_RE.search(text)
-            findings.append(
-                Finding(
-                    rule="my.apk_over_chat",
-                    category=self.category,
-                    weight=14,
-                    snippet=trim_snippet(m.group()),
-                    offset=m.start(),
-                    detail="App file shared over WhatsApp — banking trojan delivery pattern",
-                )
-            )
+            findings.append(self._f(
+                "my.apk_over_chat", 14, _APK_RE.search(text), text,
+                "App file shared over WhatsApp — banking trojan delivery pattern", HIGH))
+
+        # --- parcels / customs fee ---------------------------------------
+        if _PARCEL_RE.search(text) and _PAY_RE.search(text):
+            findings.append(self._f(
+                "my.parcel_payment", 14, _PARCEL_RE.search(text), text,
+                "Parcel/customs fee request — common delivery scam pattern",
+                LIKELY if (has_url or has_phone or re.search(r"bank[\s-]?in|akaun ejen", text, I)) else CAUTION))
+
+        # --- courier "update your address" link --------------------------
+        if _COURIER_RE.search(text) and _ADDRESS_RE.search(text) and has_url:
+            findings.append(self._f(
+                "my.courier_link", 14, _ADDRESS_RE.search(text), text,
+                "Courier asks you to update address/pay via a link", LIKELY))
+
+        for m in _BANK_SMS_RE.finditer(text):
+            findings.append(self._f(
+                "my.bank_sms", 8, m, text,
+                "Bank-style SMS footer — real bank SMS never asks you to click links"))
+
+        for m in _MACAU_RE.finditer(text):
+            findings.append(self._f(
+                "my.macau_style", 12, m, text,
+                "Mentions authorities/police in a pressure context (Macau-scam style)"))
+
+        # --- code forwarding (WhatsApp / bank takeover) ------------------
+        m = next((c for c in _CODE_REQUEST_RE.finditer(text)
+                  if not _NEGATION_RE.search(text[max(0, c.start() - 18):c.start()])), None)
+        if m:
+            findings.append(self._f(
+                "my.code_request", 20, m, text,
+                "Asks you to send/forward a verification code", LIKELY))
+
+        # --- "safe account" transfer (Macau scam) -------------------------
+        m = _SAFE_ACCOUNT_RE.search(text)
+        if m:
+            findings.append(self._f(
+                "my.safe_account", 20, m, text,
+                "Transfer to a 'safe account' — no authority ever asks this", HIGH))
+
+        # --- authority + threat + contact/pay vector ---------------------
+        auth = _AUTHORITY_RE.search(text)
+        if auth and _THREAT_RE.search(text):
+            vector = has_url or has_phone or _CONTACT_RE.search(text)
+            # without a link/number/transfer ask it is usually a real notice
+            findings.append(self._f(
+                "my.authority_threat", 16 if vector else 6, auth, text,
+                "Authority name + threat/refund + a way to pay or call",
+                LIKELY if vector else 0))
+
+        # --- secrecy combined with money ---------------------------------
+        m = _SECRECY_RE.search(text)
+        if m and (_MONEY_ASK_RE.search(text) or _ACTION_RE.search(text)):
+            findings.append(self._f(
+                "my.secrecy_money", 16, m, text,
+                "Asks you to keep it secret while moving money / calling", LIKELY))
+
+        # --- job / task scams --------------------------------------------
+        if _JOB_CONTEXT_RE.search(text):
+            hits = [rx.search(text) for rx in _JOB_SIGNALS]
+            hits = [h for h in hits if h]
+            if hits:
+                findings.append(self._f(
+                    "my.job_scam", 18, hits[0], text,
+                    f"Job/task lure ({len(hits)} signals)",
+                    LIKELY if len(hits) >= 2 else CAUTION))
+
+        # --- investment scams --------------------------------------------
+        hits = [h for h in (rx.search(text) for rx in _INVEST_SIGNALS) if h]
+        if hits:
+            findings.append(self._f(
+                "my.investment_scam", 18, hits[0], text,
+                f"Investment promise ({len(hits)} signals)",
+                LIKELY if len(hits) >= 2 else CAUTION))
+
+        # --- aid / EPF / e-wallet / reward bait --------------------------
+        aid = _AID_RE.search(text)
+        if aid and (has_url or has_phone) and (_CLAIM_RE.search(text) or _PERSONAL_DATA_RE.search(text)):
+            findings.append(self._f(
+                "my.aid_bait", 16, aid, text,
+                "Aid/EPF/reward offer that asks you to claim via a link",
+                LIKELY if _PERSONAL_DATA_RE.search(text) else CAUTION))
+
+        # --- credentials requested together with a link ------------------
+        cred = _CREDENTIAL_RE.search(text)
+        if cred and has_url and not safety_notice:
+            findings.append(self._f(
+                "my.credential_link", 16, cred, text,
+                "Asks for password/PIN/code and gives a link to enter it", LIKELY))
+
+        # --- prize that costs money --------------------------------------
+        prize = _PRIZE_RE.search(text)
+        if prize and _FEE_RE.search(text):
+            findings.append(self._f(
+                "my.prize_fee", 16, prize, text,
+                "A prize/gift you must pay for first", LIKELY))
+
+        # --- marketplace fake buyer --------------------------------------
+        mk = _MARKET_RE.search(text)
+        if mk and _PAID_RE.search(text) and has_url:
+            findings.append(self._f(
+                "my.marketplace_link", 18, mk, text,
+                "Buyer says they paid and sends a link to 'receive' money", LIKELY))
+
+        # --- "new number" family emergency -------------------------------
+        nn = _NEW_NUMBER_RE.search(text)
+        if nn and _MONEY_ASK_RE.search(text):
+            findings.append(self._f(
+                "my.new_number_money", 18, nn, text,
+                "'New number' + money request — impersonating family/friends", LIKELY))
+
+        # --- utility disconnection threat --------------------------------
+        ut = _UTILITY_RE.search(text)
+        if ut and _CUTOFF_RE.search(text) and (has_url or has_phone or _ACTION_RE.search(text)):
+            findings.append(self._f(
+                "my.utility_cutoff", 16, _CUTOFF_RE.search(text), text,
+                "Threatens to cut your utility unless you pay now", LIKELY))
+
+        # --- loan with upfront fee ---------------------------------------
+        ln = _LOAN_RE.search(text)
+        if ln and _UPFRONT_RE.search(text):
+            findings.append(self._f(
+                "my.loan_upfront", 16, ln, text,
+                "Loan offer with upfront fee / 'no documents' — loan scam", LIKELY))
+
+        # --- account blocked + call this number (no link) ----------------
+        lock = _ACCOUNT_LOCK_RE.search(text)
+        if lock and (has_phone or has_url) and (_CALL_RE.search(text) or has_url) and not safety_notice:
+            findings.append(self._f(
+                "my.account_lock", 16, lock, text,
+                "Says your account is blocked and tells you to call/click", LIKELY))
+
         return findings
