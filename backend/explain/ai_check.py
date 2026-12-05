@@ -68,9 +68,30 @@ _THINK_RE = re.compile(r"<think>.*?</think>", re.S | re.I)
 _URL_IN_TEXT_RE = re.compile(r"https?://|www\.", re.I)
 
 
-async def _call_llm(system: str, user: str) -> str:
-    """One Chat Completions call. Separate so tests can replace it."""
+async def _call_dify(system: str, user: str) -> str:
+    """Same question through a Dify workflow, which adds knowledge-base facts.
+    The workflow must take inputs `system_prompt` + `message` and return the
+    LLM's text as output `result` (docs/DIFY.md)."""
     s = get_settings()
+    async with httpx.AsyncClient(timeout=s.ai_timeout_seconds) as client:
+        resp = await client.post(
+            f"{s.dify_api_url.rstrip('/')}/workflows/run",
+            headers={"Authorization": f"Bearer {s.dify_api_key.strip()}"},
+            json={"inputs": {"system_prompt": system, "message": user},
+                  "response_mode": "blocking", "user": "jejakanomali-server"},
+        )
+        resp.raise_for_status()
+        data = resp.json().get("data") or {}
+        if data.get("status") != "succeeded":
+            raise RuntimeError(f"dify workflow {data.get('status')}")
+        return str((data.get("outputs") or {}).get("result") or "")
+
+
+async def _call_llm(system: str, user: str) -> str:
+    """One Chat Completions call (or Dify, when configured). Separate so tests can replace it."""
+    s = get_settings()
+    if s.dify_enabled:
+        return await _call_dify(system, user)
     async with httpx.AsyncClient(timeout=s.ai_timeout_seconds) as client:
         resp = await client.post(
             f"{s.llm_base_url.rstrip('/')}/chat/completions",
@@ -157,7 +178,7 @@ async def ai_review(message: str, lang: str) -> dict | None:
         return None
     opinion = _parse(raw)
     if opinion:
-        opinion["model"] = s.llm_model
+        opinion["model"] = "dify" if s.dify_enabled else s.llm_model
         # every link is a verified official one -> facts beat the AI's guess
         opinion["links_all_official"] = bool(verified) and len(verified) == _link_host_count(message)
     return opinion

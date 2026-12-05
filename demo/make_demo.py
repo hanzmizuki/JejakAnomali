@@ -260,9 +260,8 @@ def _verify(c: TestClient) -> int:
 # A scam the rules still miss: the AI should lift it from safe to caution.
 # And Spamhaus's own test domain, which the DBL always lists as spam.
 # Not part of the automatic tests — real network, real AI credits.
-AI_CASE = ("Rumah sewa RM800 sebulan dekat LRT. Deposit 1 bulan sahaja. Berminat? Perlu bank in "
-           "deposit dulu sebelum viewing untuk tempah, lepas tu barulah boleh datang tengok rumah "
-           "minggu depan.")
+AI_CASE = ("Jual Myvi 2020 RM9,500 sahaja sebab nak pindah luar negara. Boleh bayar deposit RM500 "
+           "dulu, kereta saya hantar ke rumah awak.")
 
 
 SPAMHAUS_CASE = "https://dbltest.com/"

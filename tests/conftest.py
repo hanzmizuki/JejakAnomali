@@ -12,3 +12,4 @@ def _offline(monkeypatch):
     monkeypatch.setattr(s, "llm_api_key", "")
     monkeypatch.setattr(s, "openai_api_key", "")
     monkeypatch.setattr(s, "spamhaus_enabled", False)
+    monkeypatch.setattr(s, "dify_api_key", "")

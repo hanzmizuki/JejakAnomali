@@ -1,0 +1,74 @@
+# Official Malaysian bank, e-wallet and government domains
+
+These are the REAL domains. A link on any other domain that uses one of these names (for example maybank2u-secure.top or tng-h18.rewardh5.web.id) is not official.
+
+- maybank2u.com.my
+- maybank.com
+- cimbclicks.com.my
+- cimb.com
+- rhb.com.my
+- publicbank.com.my
+- ambank.com.my
+- bankislam.com
+- bsnpbsniaga.com.my
+- muamalat.com.my
+- hsbc.com.my
+- standardchartered.com.my
+- ocbc.com.my
+- uob.com.my
+- affinbank.com.my
+- bankrakyat.com.my
+- bsn.com.my
+- lhdn.gov.my
+- hasil.gov.my
+- pdrm.gov.my
+- gov.my
+- jpj.gov.my
+- jpn.gov.my
+- poslaju.com.my
+- pos.com.my
+- gdex.com.my
+- jnt.com.my
+- ninjaexpress.com
+- shopee.com.my
+- lazada.com.my
+- grab.com
+- touchngo.com.my
+- tngdigital.com.my
+- boost.com.my
+- paypal.com
+- microsoft.com
+- google.com
+- apple.com
+- amazon.com
+- facebook.com
+- instagram.com
+- whatsapp.com
+- netflix.com
+- spglobal.com
+- tng: tngdigital.com.my, touchngo.com.my
+- touchngo: tngdigital.com.my, touchngo.com.my
+- tngdigital: tngdigital.com.my
+- tngewallet: tngdigital.com.my, touchngo.com.my
+- maybank: maybank2u.com.my, maybank.com, maybank.com.my
+- maybank2u: maybank2u.com.my
+- m2u: maybank2u.com.my
+- cimb: cimbclicks.com.my, cimb.com, cimb.com.my
+- rhb: rhb.com.my, rhbgroup.com
+- bsn: bsn.com.my
+- ambank: ambank.com.my, ambankgroup.com
+- amonline: ambank.com.my, ambankgroup.com
+- publicbank: publicbank.com.my, pbebank.com
+- pbe: pbebank.com, publicbank.com.my
+- bankislam: bankislam.com, bankislam.com.my
+- bankrakyat: bankrakyat.com.my
+- lhdn: hasil.gov.my, lhdn.gov.my
+- myhasil: hasil.gov.my
+- pdrm: rmp.gov.my, pdrm.gov.my
+- jpj: jpj.gov.my
+- kwsp: kwsp.gov.my
+- epf: kwsp.gov.my
+- poslaju: pos.com.my, poslaju.com.my
+- shopee: shopee.com.my, shopee.com
+- lazada: lazada.com.my, lazada.com
+- duitnow: duitnow.my, paynet.my

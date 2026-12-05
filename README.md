@@ -131,6 +131,9 @@ message as a second opinion, under hard limits in `backend/explain/ai_check.py`:
 - **Facts beat guesses**: links our rules verify as official (e.g. `cdn.tngdigital.com.my`)
   are passed to the AI as trusted, and if every link is official the AI cannot raise.
 - **Fail-safe**: broken JSON, links in its text, errors or timeouts → AI ignored.
+- **Optional knowledge base**: set `DIFY_API_KEY` to send the same question through a
+  Dify workflow that adds our labelled examples and the official-domain list
+  (`python -m tools.export_knowledge`). Setup: [docs/DIFY.md](docs/DIFY.md).
 
 On 62 real (safe) messages the AI raised none to a warning at these thresholds.
 On the unseen holdout, the AI lifted recall from 50% to 100% (it caught rental, crypto

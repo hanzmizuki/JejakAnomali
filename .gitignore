@@ -10,3 +10,6 @@ Thumbs.db
 
 # opt-in "Keputusan salah?" reports (redacted, but still user data)
 data/feedback/
+
+# raw third-party datasets (check their licence before sharing)
+data_external/

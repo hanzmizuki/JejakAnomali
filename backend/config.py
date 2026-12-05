@@ -34,6 +34,12 @@ class Settings(BaseSettings):
     spamhaus_dqs_key: str = ""
     spamhaus_timeout_seconds: float = 2.5
 
+    # --- optional: send the AI check through a Dify workflow (knowledge base) ---
+    # When DIFY_API_KEY (an "app-..." key) is set, the AI check calls Dify's
+    # /workflows/run instead of the LLM directly. See docs/DIFY.md.
+    dify_api_key: str = ""
+    dify_api_url: str = "https://api.dify.ai/v1"
+
     # --- server ---
     host: str = "127.0.0.1"
     port: int = 8000
@@ -54,7 +60,11 @@ class Settings(BaseSettings):
 
     @property
     def llm_enabled(self) -> bool:
-        return bool(self.api_key)
+        return bool(self.api_key or self.dify_enabled)
+
+    @property
+    def dify_enabled(self) -> bool:
+        return bool(self.dify_api_key.strip())
 
     @property
     def api_key(self) -> str:
