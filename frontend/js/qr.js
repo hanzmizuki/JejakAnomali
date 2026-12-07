@@ -1,6 +1,6 @@
 /* qr.js — decode a QR code from an image, fully in the browser (jsQR). */
-import { loadScript } from "./vendor-load.js?v=20";
-import { fileToBitmap, toCanvas } from "./image-util.js?v=20";
+import { loadScript } from "./vendor-load.js?v=21";
+import { fileToBitmap, toCanvas } from "./image-util.js?v=21";
 
 /** Returns the decoded text, or null if no QR code was found. */
 export async function decodeQrFile(file) {

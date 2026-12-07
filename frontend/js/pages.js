@@ -1,9 +1,9 @@
 /* pages.js — controller for the history, learn and settings pages. */
-import { initShell, getPrefs, setTheme, setTextSize, setAnim, setLang, t, lang, onChange } from "./shell.js?v=20";
-import { el, clear } from "./safe-dom.js?v=20";
-import { icon } from "./icons.js?v=20";
-import { pageRise } from "./motion.js?v=20";
-import { SCAMS, RULES } from "./learn-data.js?v=20";
+import { initShell, getPrefs, setTheme, setTextSize, setAnim, setLang, t, lang, onChange } from "./shell.js?v=21";
+import { el, clear } from "./safe-dom.js?v=21";
+import { icon } from "./icons.js?v=21";
+import { pageRise } from "./motion.js?v=21";
+import { SCAMS, RULES } from "./learn-data.js?v=21";
 import { mountCourse, relabelCourse } from "./course.js?v=21";
 
 const $ = (sel) => document.querySelector(sel);

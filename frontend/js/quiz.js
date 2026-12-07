@@ -1,11 +1,11 @@
 /* quiz.js — "Penipuan atau Bukan?" practice quiz on /learn.html.
  * Runs fully in the browser: no network, nothing stored except the best
  * score in localStorage (ja.quizBest). DOM via el() only. */
-import { el, clear } from "./safe-dom.js?v=20";
-import { icon } from "./icons.js?v=20";
-import { t, lang } from "./i18n.js?v=20";
-import { reduced } from "./motion.js?v=20";
-import { QUIZ } from "./quiz-data.js?v=20";
+import { el, clear } from "./safe-dom.js?v=21";
+import { icon } from "./icons.js?v=21";
+import { t, lang } from "./i18n.js?v=21";
+import { reduced } from "./motion.js?v=21";
+import { QUIZ } from "./quiz-data.js?v=21";
 
 const L = () => (lang() === "en" ? "en" : "ms");
 let host = null;

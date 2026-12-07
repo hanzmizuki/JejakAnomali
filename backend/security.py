@@ -43,7 +43,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"] = "DENY"
         # pages must revalidate so a redesign is never mixed with a stale cached page
         path = request.url.path
-        if path == "/" or path.endswith(".html"):
+        # (scripts/styles too: otherwise a cached old .js keeps loading after a deploy)
+        if path == "/" or path.endswith((".html", ".js", ".css", ".json")):
             response.headers["Cache-Control"] = "no-cache"
         if request.url.scheme == "https":
             response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"

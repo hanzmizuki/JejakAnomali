@@ -1,11 +1,11 @@
 /* course.js — short course on /learn.html: 4 lessons, each = one tip +
  * 2–3 practice messages. Progress saved in localStorage (ja.course).
  * Runs fully in the browser; DOM via el() only. */
-import { el, clear } from "./safe-dom.js?v=20";
-import { icon } from "./icons.js?v=20";
-import { t, lang } from "./i18n.js?v=20";
-import { reduced } from "./motion.js?v=20";
-import { COURSE } from "./course-data.js?v=20";
+import { el, clear } from "./safe-dom.js?v=21";
+import { icon } from "./icons.js?v=21";
+import { t, lang } from "./i18n.js?v=21";
+import { reduced } from "./motion.js?v=21";
+import { COURSE } from "./course-data.js?v=21";
 
 const L = () => (lang() === "en" ? "en" : "ms");
 let host = null;

@@ -1,10 +1,10 @@
 /* render.js — DOM rendering ONLY (never calls fetch).
  * All untrusted content flows through safe-dom's el()/textContent. */
-import { el, clear, highlightedMessage } from "./safe-dom.js?v=20";
-import { icon } from "./icons.js?v=20";
-import { t, lang } from "./i18n.js?v=20";
-import { defang, shorten } from "./defang.js?v=20";
-import { SEMAK_MULE_URL, NSRC_TEL } from "./shell.js?v=20";
+import { el, clear, highlightedMessage } from "./safe-dom.js?v=21";
+import { icon } from "./icons.js?v=21";
+import { t, lang } from "./i18n.js?v=21";
+import { defang, shorten } from "./defang.js?v=21";
+import { SEMAK_MULE_URL, NSRC_TEL } from "./shell.js?v=21";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 function svgEl(tag, attrs = {}, children = []) {

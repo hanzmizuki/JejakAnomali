@@ -2,13 +2,13 @@
  *   1. pick a mode (Mesej · Screenshot · QR · Pautan)  2. paste / upload
  *   3. plain-language verdict → reasons → what to do (buttons).
  * Network: api.js · DOM: render.js · motion: motion.js · chrome: shell.js */
-import { checkMessage, checkEml, sendFeedback, health } from "./api.js?v=20";
-import { initShell, applyI18n, t, lang, onChange } from "./shell.js?v=20";
-import * as render from "./render.js?v=20";
-import { el, clear } from "./safe-dom.js?v=20";
-import { pageRise, ringLock, revealReasons, shakeOnce, reduced } from "./motion.js?v=20";
-import { shareWarning } from "./share.js?v=20";
-import { toolPanel, setChecker } from "./tools.js?v=20";
+import { checkMessage, checkEml, sendFeedback, health } from "./api.js?v=21";
+import { initShell, applyI18n, t, lang, onChange } from "./shell.js?v=21";
+import * as render from "./render.js?v=21";
+import { el, clear } from "./safe-dom.js?v=21";
+import { pageRise, ringLock, revealReasons, shakeOnce, reduced } from "./motion.js?v=21";
+import { shareWarning } from "./share.js?v=21";
+import { toolPanel, setChecker } from "./tools.js?v=21";
 
 const MAX_MESSAGE_BYTES = 20000;
 const MODES = ["message", "shot", "qr", "link"];

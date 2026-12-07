@@ -3,9 +3,9 @@
  *   desktop: sidebar rail (nav, Mod Pro, "Kena scam? 997") + top bar
  * Pages only contain <div class="shell"><main id="main" class="main">…</main></div>
  * and call initShell(). Everything is built with el() — no innerHTML. */
-import { init as i18nInit, t, lang, setLang, onChange } from "./i18n.js?v=20";
-import { el, clear } from "./safe-dom.js?v=20";
-import { icon } from "./icons.js?v=20";
+import { init as i18nInit, t, lang, setLang, onChange } from "./i18n.js?v=21";
+import { el, clear } from "./safe-dom.js?v=21";
+import { icon } from "./icons.js?v=21";
 
 const NAV = [
   { id: "home", href: "/", icon: "shield", key: "nav.home" },

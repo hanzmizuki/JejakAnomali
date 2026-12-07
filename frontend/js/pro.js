@@ -1,10 +1,10 @@
 /* pro.js — Pro mode controller: paste/upload → parse report → stat tiles →
  * anomaly cards → incident timeline → exports. */
-import { analyzeLogs, uploadLogs, sampleLog } from "./api.js?v=20";
-import { el, clear } from "./safe-dom.js?v=20";
-import { icon } from "./icons.js?v=20";
-import { pageRise, drawTimeline } from "./motion.js?v=20";
-import { initShell, t, lang } from "./shell.js?v=20";
+import { analyzeLogs, uploadLogs, sampleLog } from "./api.js?v=21";
+import { el, clear } from "./safe-dom.js?v=21";
+import { icon } from "./icons.js?v=21";
+import { pageRise, drawTimeline } from "./motion.js?v=21";
+import { initShell, t, lang } from "./shell.js?v=21";
 
 const state = { result: null, busy: false };
 const $ = (sel) => document.querySelector(sel);
