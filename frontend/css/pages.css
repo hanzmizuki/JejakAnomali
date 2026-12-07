@@ -287,7 +287,6 @@
 }
 .course-lesson[data-state="done"] { opacity: .75; }
 .course-lesson[data-state="done"] .ico-box { color: var(--safe); }
-.course-lesson[data-state="locked"] { opacity: .45; cursor: not-allowed; }
 .course-lesson .course-lesson-copy { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .course-lesson .course-arrow { color: var(--text-muted); flex: none; }
 .course-tip { font-size: 1.04rem; line-height: 1.65; }

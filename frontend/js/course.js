@@ -9,22 +9,24 @@ import { COURSE } from "./course-data.js?v=20";
 
 const L = () => (lang() === "en" ? "en" : "ms");
 let host = null;
-let st = null; // { lesson: 0..N, q: 0..len, answered, score, phase }
+let st = null; // { done: [bool per lesson], lesson: open lesson, q, answered, score, phase }
 
 function loadProgress() {
+  const fresh = { done: COURSE.map(() => false), lesson: 0, score: 0, q: 0, answered: null, phase: "menu" };
   try {
     const saved = JSON.parse(localStorage.getItem("ja.course") || "null");
-    if (saved && typeof saved.lesson === "number") {
-      return { lesson: Math.min(saved.lesson, COURSE.length), score: saved.score || 0,
-               q: 0, answered: null, phase: "menu" };
-    }
+    if (saved && Array.isArray(saved.done)) fresh.done = COURSE.map((_, i) => saved.done[i] === true);
+    else if (saved && typeof saved.lesson === "number") fresh.done = COURSE.map((_, i) => i < saved.lesson); // old format
   } catch { /* ignore */ }
-  return { lesson: 0, score: 0, q: 0, answered: null, phase: "menu" };
+  return fresh;
 }
+
+const allDone = () => st.done.every(Boolean);
+const nextOpen = () => Math.max(0, st.done.indexOf(false));   // first lesson not finished yet
 
 function saveProgress() {
   try {
-    localStorage.setItem("ja.course", JSON.stringify({ lesson: st.lesson, score: st.score }));
+    localStorage.setItem("ja.course", JSON.stringify({ done: st.done }));
   } catch { /* storage blocked — progress just won't persist */ }
 }
 
@@ -71,22 +73,21 @@ function totalQuestions() {
 
 function renderMenu() {
   st.phase = "menu";
-  const started = st.lesson > 0;
+  const started = st.done.some(Boolean);
   const cards = COURSE.map((l, i) => {
-    const done = i < st.lesson;
-    const current = i === st.lesson;
+    const done = st.done[i];
+    const current = !done && i === nextOpen();
     return el("button", {
       type: "button",
       class: "card course-lesson",
-      "data-state": done ? "done" : current ? "current" : "locked",
-      onclick: () => { if (i <= st.lesson) startLesson(i); },
-      "aria-disabled": String(i > st.lesson),
+      "data-state": done ? "done" : current ? "current" : "open",
+      onclick: () => startLesson(i),
     },
       el("span", { class: "ico-box" }, icon(done ? "check-circle" : l.icon, 24)),
       el("span", { class: "course-lesson-copy" },
         el("strong", {}, t(`course.l${i + 1}T`)),
         el("small", { class: "muted" },
-          done ? t("course.done") : current ? `${l.questions.length} · ${t("course.start")}` : t("course.locked"))),
+          done ? t("course.done") : `${l.questions.length} · ${t("course.start")}`)),
       el("span", { class: "course-arrow", "aria-hidden": "true" }, icon("arrow-right", 18)));
   });
   clear(host).append(
@@ -94,10 +95,17 @@ function renderMenu() {
       el("p", { class: "muted small" }, t("course.sub")),
       el("div", { class: "stack" }, cards),
       started ? el("p", { class: "small muted" }, t("course.prog")) : null,
-      st.lesson >= COURSE.length
-        ? el("button", { type: "button", class: "btn btn-ghost", onclick: () => { st.lesson = 0; st.score = 0; saveProgress(); renderMenu(); } },
+      started
+        ? el("button", { type: "button", class: "btn btn-ghost", onclick: restart },
             icon("refresh", 18), t("course.restart"))
         : null));
+}
+
+function restart() {
+  st.done = COURSE.map(() => false);
+  st.lesson = 0; st.score = 0;
+  saveProgress();
+  renderMenu();
 }
 
 function startLesson(i) {
@@ -192,18 +200,21 @@ function next() {
 }
 
 function renderLessonDone() {
-  st.phase = "done";
-  st.lesson++;
+  st.done[st.lesson] = true;
   saveProgress();
-  const last = st.lesson >= COURSE.length;
-  const l = COURSE[st.lesson - 1];
-  if (last) { renderCourseDone(); return; }
+  showLessonDone();
+}
+
+function showLessonDone() {
+  st.phase = "done";
+  if (allDone()) { renderCourseDone(); return; }
+  const l = COURSE[st.lesson];
   clear(host).append(el("div", { class: "quiz-card card card-lg stack" },
     el("span", { class: "ico-box", "data-level": "safe", "aria-hidden": "true" }, icon("check-circle", 30)),
     el("h3", {}, t("course.lessonDone")),
-    el("p", { class: "muted" }, t(`course.l${st.lesson}T`) || ""),
+    el("p", { class: "muted" }, t(`course.l${st.lesson + 1}T`) || ""),
     el("p", { class: "quiz-big mono" }, `${st.score}/${l.questions.length}`),
-    el("button", { type: "button", class: "btn btn-primary btn-lg btn-block", onclick: () => { st.q = 0; st.score = 0; st.answered = null; renderTip(); } },
+    el("button", { type: "button", class: "btn btn-primary btn-lg btn-block", onclick: () => { st.lesson = nextOpen(); st.q = 0; st.score = 0; st.answered = null; renderTip(); } },
       icon("arrow-right", 20), t("course.nextLesson"))));
   host.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
 }
@@ -215,7 +226,7 @@ function renderCourseDone() {
     el("p", { class: "muted" }, t("course.resultSub")),
     el("div", { class: "action-row" },
       el("a", { class: "btn btn-primary", href: "/check.html" }, icon("search", 20), t("landing.cta")),
-      el("button", { type: "button", class: "btn btn-ghost", onclick: () => { st.lesson = 0; st.score = 0; saveProgress(); renderMenu(); } },
+      el("button", { type: "button", class: "btn btn-ghost", onclick: restart },
         icon("refresh", 20), t("course.restart")))));
   requestAnimationFrame(() => document.getElementById("course-result-h")?.focus({ preventScroll: true }));
 }
@@ -225,7 +236,7 @@ export function relabelCourse() {
   if (!host) return;
   if (st.phase === "menu") renderMenu();
   else if (st.phase === "tip") renderTip();
-  else if (st.phase === "done") { st.lesson--; renderLessonDone(); }
+  else if (st.phase === "done") showLessonDone();
   else renderQuestion();
 }
 
@@ -233,6 +244,6 @@ export function mountCourse(target) {
   host = target;
   if (!host) return;
   st = loadProgress();
-  if (st.lesson >= COURSE.length) renderCourseDone();
+  if (allDone()) renderCourseDone();
   else renderMenu();
 }

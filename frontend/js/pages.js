@@ -4,7 +4,7 @@ import { el, clear } from "./safe-dom.js?v=20";
 import { icon } from "./icons.js?v=20";
 import { pageRise } from "./motion.js?v=20";
 import { SCAMS, RULES } from "./learn-data.js?v=20";
-import { mountCourse, relabelCourse } from "./course.js?v=20";
+import { mountCourse, relabelCourse } from "./course.js?v=21";
 
 const $ = (sel) => document.querySelector(sel);
 const levelIcon = (level) => ({ safe: "check-circle", caution: "alert", likely: "alert", scam: "alert-octagon" }[level] || "info");
